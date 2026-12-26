@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-v="0.5"><head><meta charset="utf-8">
 <title>Hold'em coach</title>
-<meta name="claude:search" content="A Texas Hold'em study app. Enter your cards, the board and the bet to see your chance of winning and whether a call pays. It also has starting-hand charts by seat, three practice drills with scores, advice for home games, a log of wins and losses, and a cheat sheet of odds. Burgundy card table look with a four-colour deck. Also: poker odds calculator, equity calculator, pot odds trainer, preflop chart.">
+<meta name="claude:search" content="A Texas Hold'em study app. Enter your cards, the board and the bet to see your chance of winning and whether a call pays. It also has starting-hand charts by seat, five practice drills including solved full hands with graded choices, short-stack shove charts, a hand history checker, a log of wins and losses, and a cheat sheet of odds. Burgundy card table look with a four-colour deck. Also: poker odds calculator, equity calculator, pot odds trainer, preflop chart.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#5a0f28">
 <link rel="manifest" href="manifest.webmanifest">
@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Rokkitt:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0e14);--ink:light-dark(#2a0f19,#f8e9ee);--soft:light-dark(#6d4a57,#cfa9b6);--line:light-dark(#e6cfd7,#4b2836);--tint:light-dark(#fbeef2,#2c1620);--felt:light-dark(#8c1d40,#5f1230);--rail:light-dark(#5a0f28,#380a1c);--sky:light-dark(#0b6fae,#6cc3f0);--skybg:#7fd0f7}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0e14);--ink:light-dark(#2a0f19,#f8e9ee);--soft:light-dark(#6d4a57,#cfa9b6);--line:light-dark(#e6cfd7,#4b2836);--tint:light-dark(#fbeef2,#2c1620);--felt:light-dark(#8c1d40,#5f1230);--rail:light-dark(#5a0f28,#380a1c);--hot:light-dark(#b3224f,#e0567f);--sky:light-dark(#0b6fae,#6cc3f0);--skybg:#7fd0f7}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -35,9 +35,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <style>
 header{background:var(--rail);color:#fff;padding:12px max(4vw,16px) 0}header .in{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between}
 h1{font-size:32px;padding-bottom:10px}nav{display:flex;gap:4px;max-width:100%}nav a{flex:none;color:#ffd9e4;text-decoration:none;font-weight:600;padding:10px 12px;min-height:44px;border-radius:8px 8px 0 0}nav a[aria-current]{background:var(--felt);color:#fff}
-@media(max-width:480px){nav a{padding-inline:8px;font-size:15px}}
+@media(max-width:480px){nav{gap:0}nav a{padding-inline:5px;font-size:14.5px}}
 </style>
-<header><div class="in"><h1>Hold'em coach</h1><div class="row" style="color:var(--ink);margin-inline-start:auto;padding-bottom:6px"><button id="inst" hidden>Install app</button><button id="upd" class="go" hidden>New version, tap to reload</button></div><nav class="scroll" aria-label="Sections"><a href="#odds">Odds</a><a href="#hands">Hands</a><a href="#practice">Practice</a><a href="#sessions">Sessions</a><a href="#cheat-sheet">Guide</a></nav></div></header>
+<header><div class="in"><h1>Hold'em coach</h1><div class="row" style="color:var(--ink);margin-inline-start:auto;padding-bottom:6px"><button id="inst" hidden>Install app</button><button id="upd" class="go" hidden>New version, tap to reload</button></div><nav class="scroll" aria-label="Sections"><a href="#odds">Odds</a><a href="#hands">Hands</a><a href="#practice">Practice</a><a href="#review">Review</a><a href="#sessions">Log</a><a href="#cheat-sheet">Guide</a></nav></div></header>
 
 <main>
 <section id="v-odds">
@@ -72,12 +72,14 @@ h1{font-size:32px;padding-bottom:10px}nav{display:flex;gap:4px;max-width:100%}na
 
 <section id="v-hands" hidden>
 <style>
-.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;user-select:none}.grid button{min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:var(--tint);color:var(--soft);font-size:clamp(10.5px,1.5vw,15px);font-weight:600;letter-spacing:-.02em}.grid .r{background:var(--felt);color:#fff}.grid .c{background:var(--skybg);color:#0c2230}.grid .sel{outline:3px solid var(--ink);z-index:1}
+.grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;user-select:none}.grid button{min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:var(--tint);color:var(--soft);font-size:clamp(10.5px,1.5vw,15px);font-weight:600;letter-spacing:-.02em}.grid .r{background:var(--felt);color:#fff}.grid .c{background:var(--skybg);color:#0c2230}.grid .mix{color:var(--ink);padding-bottom:34%}.grid .none{opacity:.35}.grid .sel{outline:3px solid var(--ink);z-index:1}
 .key span{display:inline-flex;gap:6px;align-items:center;margin-inline-end:14px}.key i{width:16px;height:16px;border-radius:3px}
 </style>
 <div class="band"><div class="in two">
-<div class="stackv"><h2 id="htitle"></h2><div class="row" id="sit" role="group" aria-label="Situation"></div><div class="row" id="pos" role="group" aria-label="Seat"></div><p id="hsum"></p><div class="key" id="key"></div><p id="hinfo" style="font-size:18px;font-weight:600" aria-live="polite"></p>
-<p class="soft">These are starting points for a cash game with deep stacks (about 100 big blinds), close to what most training sites teach. Against players who call too much, drop the weakest hands and bet your good ones bigger. With a short stack in a tournament, the right ranges are different.</p></div>
+<div class="stackv"><h2 id="htitle"></h2><div class="row" id="sit" role="group" aria-label="Situation"></div><div class="row" id="pos" role="group" aria-label="Seat"></div><div class="stackv" id="shortbox" hidden style="gap:10px"><label>You're<select id="def"><option value="0">Shoving or folding from this seat</option><option value="1">In the big blind, and this seat shoves</option></select></label><label><span>Stack: <span id="stkn"></span></span><input type="range" id="stk" min="0" max="15" step="1" style="padding:0;accent-color:var(--felt)"></label><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="ante" style="width:24px;min-height:24px;flex:none">There's an ante of 1 big blind</label><p class="soft">For tournaments, when you're down to about 15 big blinds or fewer. Solved for equal stacks and one caller at most. It counts chips and not prize money, so fold a little more near the prizes.</p></div>
+<div class="stackv" id="flopbox" hidden style="gap:10px"><label>Flop<select id="flop"></select></label><label>Who's choosing<select id="fnode"></select></label><div class="cards" id="fcards" style="--w:46px"></div></div>
+<p id="hsum"></p><div class="key" id="key"></div><p id="hinfo" style="font-size:18px;font-weight:600" aria-live="polite"></p>
+<p class="soft" id="hnote">These are starting points for a cash game with deep stacks (about 100 big blinds), close to what most training sites teach. Against players who call too much, drop the weakest hands and bet your good ones bigger. With a short stack in a tournament, the right ranges are different.</p></div>
 <div><div class="grid" id="grid"></div><p class="soft" style="margin-top:8px;font-size:15px">Top right half is suited (s), bottom left is offsuit (o). Tap a hand for details.</p></div>
 </div></div>
 </section>
@@ -87,14 +89,28 @@ h1{font-size:32px;padding-bottom:10px}nav{display:flex;gap:4px;max-width:100%}na
 .drill{display:grid;gap:18px;justify-items:center;text-align:center;max-width:660px;margin:auto}.drill p{margin-inline:auto}.drill .go,.drill .ans{min-width:130px;min-height:52px;font-size:18px;color:#0c2230;background:#fff;border-color:#fff}.drill .go{background:var(--skybg)}
 .line{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.line span{min-width:36px;padding:5px 5px;border-radius:99px;border:2px solid #ffffff66;font-size:13px;font-weight:600}.line .gone{opacity:.45}.line .me{background:var(--skybg);border-color:var(--skybg);color:#0c2230}
 #res{width:100%;min-height:150px}
+#prog{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;width:100%;text-align:start;font-size:15px}#prog b{display:block}.mini,.mini2{display:block;height:8px;border-radius:4px;background:#0000003d;margin-top:6px}.mini i,.mini2 i{display:block;height:100%;border-radius:4px;background:var(--skybg)}.mini2{background:var(--line);margin:0}.mini2 i{background:var(--sky)}
+.back{background:repeating-linear-gradient(45deg,#7fd0f7 0 5px,#4aa9d8 5px 10px);border:3px solid #fff}.opts .bar{grid-template-columns:9.5em 1fr 3em 3.2em;text-align:start}.opts em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}.felt .bar i{background:var(--skybg)}.opts .now span:first-child{font-weight:700}
+.them{background:#fff;color:#2a0f19}.wk{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(60px,1fr) 3em 8.5em auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wk b{text-align:end}
+@media(max-width:620px){.wk{grid-template-columns:1fr auto}.wk .mini2{grid-column:1/-1;grid-row:2}#modes{flex-wrap:nowrap;justify-content:flex-start!important;overflow-x:auto;width:100%;padding-block:4px}#modes button{flex:none}#prog{font-size:14px;gap:8px 12px}.drill{gap:12px}#q .oval{padding-block:12px}.opts .bar{grid-template-columns:7.6em 1fr 2.6em 2.8em;gap:7px}}
 </style>
 <div class="band felt" style="min-height:70vh"><div class="drill">
+<div id="prog"></div>
 <div class="row" id="modes" style="color:var(--ink);justify-content:center" role="group" aria-label="Drill"></div>
 <div id="q" class="stackv" style="justify-items:center;width:100%"></div>
 <div class="row" id="ans" style="justify-content:center"></div>
 <div id="res" aria-live="polite"></div>
+<div class="pair" id="flt" style="color:#fff;width:100%;text-align:start"><label>Situation<select id="fspot"><option value="-1">All of them</option><option value="0">Button against big blind</option><option value="1">Hijack against big blind</option><option value="2">30 big blinds, tournament</option></select></label><label>Your seat<select id="fseat"><option value="-1">Either</option><option value="1">The raiser</option><option value="0">The big blind</option></select></label></div>
 <p class="soft" id="score"></p><button id="zero" style="color:var(--ink)">Reset score</button>
 </div></div>
+<div class="band" id="stats"><div class="in stackv"><h2>Your weakest spots first</h2><div id="weak"></div><p class="soft">A spot shows up here after 3 answers. The full hands were solved on this project's own solver, two players at a time, from typical ranges and a few bet sizes. Real tables have more of both, so treat them as good habits to learn.</p></div></div>
+</section>
+
+<section id="v-review" hidden>
+<style>#rtext{width:100%;min-height:130px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.45 ui-monospace,monospace;padding:10px}.leak{border-bottom:1px solid var(--line);padding-bottom:14px;display:grid;gap:6px;justify-items:start}</style>
+<div class="band felt"><div class="in stackv"><h2>Find your mistakes in hands you've played</h2><p>Load the hand histories from your online games after you've finished playing. In PokerStars and GGPoker you can save or download them as text files. Your hands stay on this device.</p>
+<label style="color:#fff">Hand history files<input type="file" id="rfile" multiple accept=".txt,.log,text/plain"></label><label style="color:#fff">Or paste them here<textarea id="rtext" spellcheck="false"></textarea></label><div><button class="go" id="rgo">Check my hands</button></div></div></div>
+<div class="band"><div class="in stackv" id="rout"></div></div>
 </section>
 
 <section id="v-sessions" hidden>
@@ -124,9 +140,9 @@ td button{min-height:36px;font-size:14px;padding:4px 10px}
 <li>Small pairs and suited cards are worth a cheap flop, because friends will pay you off when you hit big.</li>
 <li>Notice who calls with anything and who only bets with a real hand. Set "Opponents play" in Odds to match them.</li></ul></div>
 <div class="stackv"><h2>Playing online</h2><ul class="tips">
-<li>Expect tougher players for the same money. Start at the lowest stakes and move up only when your Sessions total says so.</li>
+<li>Expect tougher players for the same money. Start at the lowest stakes and move up only when your total in Log says so.</li>
 <li>Close this app before you sit down. Using it during a hand can get your account banned and your balance taken.</li>
-<li>Afterwards, put the hands you weren't sure about into Odds and see if you got them right.</li>
+<li>Afterwards, load your hand histories into Review and see which choices cost you.</li>
 <li>Hands come much faster online, so play one table until your choices feel easy.</li></ul></div>
 </div></div>
 <div class="band" style="padding-top:0"><div class="in stackv"><h2>Habits that make the difference</h2><ul class="tips">
@@ -145,6 +161,8 @@ footer{border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;g
 <footer class="band"><div class="in"><div><h3>Found a problem or have an idea?</h3><p style="margin-top:8px">The buttons open an email. You can also write to <b id="rpaddr"></b>.</p><p class="soft" id="ver"></p></div>
 <div class="row"><a class="btn go" id="rpgo" href="#odds">Report a problem</a><a class="btn" id="rpidea" href="#odds">Suggest an improvement</a><button id="rpcopy">Copy address</button><span id="rpmsg" role="status"></span></div></div></footer>
 
-<script src="engine.js"></script>
-<script src="app.js"></script>
+<script src="engine.js?v=0.5"></script>
+<script src="charts.js?v=0.5"></script>
+<script src="review.js?v=0.5"></script>
+<script src="app.js?v=0.5"></script>
 </body></html>

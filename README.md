@@ -4,7 +4,7 @@ A Texas Hold'em study app for home games and online players. It runs in the brow
 
 Open it: https://dielzsteven.github.io/holdem-coach/
 
-It shows your chance of winning with any cards and board, and whether a call pays. There are starting-hand charts for each seat, practice drills that keep score, a log of what you win and lose, and a guide with the odds worth memorising.
+It shows your chance of winning with any cards and board, and whether a call pays. You can play full hands against a solved strategy and see what each choice costs, drill short-stack shoves, and load hand histories from online games to find your mistakes. There are also starting-hand charts for each seat, a log of what you win and lose, and a guide with the odds worth memorising.
 
 Use it to study or to go over hands afterwards. Online poker rooms ban this kind of help while you're playing.
 
@@ -12,15 +12,19 @@ Use it to study or to go over hands afterwards. Online poker rooms ban this kind
 |---|---|
 | `index.html` | The page and its styles |
 | `engine.js` | Ranks hands, deals out the rest of the hand to work out your odds, and finds the cards that help you |
-| `app.js` | The screens, the drills, the starting-hand charts and saving |
+| `charts.js` | Starting-hand charts, and the solved shove-or-fold charts |
+| `review.js` | Reads PokerStars and GGPoker hand histories and compares them with the charts |
+| `solved-0.js` to `solved-2.js` | The solved full hands: button against big blind, hijack against big blind, and a 30 big blind tournament |
+| `app.js` | The screens, the drills and saving |
+| `solver/` | The C programs that made the solved hands and shove charts, and `pack.py`, which turns their output into the files above |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installing and offline use |
-| `test/engine.test.js` | Checks the odds against known poker figures |
+| `test/` | Checks on the odds, the hand-history reader and the solved hands |
 | `CHANGELOG.md` | What changed in each version |
 
-Your sessions and scores stay in your own browser and are never sent anywhere. Copy the backup in Sessions to move them to another device.
+Your sessions, scores and hand histories stay in your own browser and are never sent anywhere. Copy the backup in Sessions to move them to another device.
 
 Found a problem or have an idea? Use the buttons at the bottom of the app, or write to wordwise.fb@gmail.com.
 
-To try it on a computer, run `python3 -m http.server` in this folder and open http://localhost:8000. To run the checks, use `node test/engine.test.js`.
+To try it on a computer, run `python3 -m http.server` in this folder and open http://localhost:8000. To run the checks, use `for t in test/*.js; do node $t; done`.
 
-The starting hands are a guide for cash games with about 100 big blinds. Short stacks and tournaments need different ones.
+The solved hands cover two players, a few bet sizes and ranges set by hand, so they're good for learning and not exact for every game. The starting hands are a guide for cash games with about 100 big blinds. Short stacks and tournaments need different ones.

@@ -14,4 +14,5 @@ assert.strictEqual(new Set(E.ORDER).size,169);assert.strictEqual(E.parse('77+,AT
 // The version in the app is the newest one in the change log
 const fs=require('fs'),R=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 assert.strictEqual(R('app.js').match(/VERSION='([\d.]+)'/)[1],R('CHANGELOG.md').match(/^## ([\d.]+)/m)[1]);
+const V=R('app.js').match(/VERSION='([\d.]+)'/)[1],P=R('index.html');assert(P.includes(`data-v="${V}"`));for(const m of P.matchAll(/\.js\?v=([\d.]+)/g))assert.strictEqual(m[1],V);
 console.log('All engine checks passed');

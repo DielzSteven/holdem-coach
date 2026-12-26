@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 0.5 · 26 Dec 2026: full hands, short stacks and a check on the hands you've played
+You asked for it to work like GTO Wizard, GTO Strategy, DTO Poker Trainer and Poker Trainer.
+- New in Practice: "Full hands". You play the flop, turn and river against an opponent who uses the best strategy. After each choice it shows what the solver does with your hand, how often, and what your choice cost. You can pick the situation and your seat.
+- There are 1,400 solved hands on 18 flops: button against big blind and hijack against big blind in a cash game, and button against big blind with 30 big blinds in a tournament. They come from a solver written for this project, which is in `solver/`.
+- New in Practice: "Shove or fold" for short stacks, from every seat and in the big blind.
+- New in Practice: "My mistakes" keeps what you got wrong until you get it right.
+- New in Practice: a goal of 20 answers a day, days in a row, levels, and a list of your weakest spots.
+- New in Hands: "Short stack" charts from 2 to 20 big blinds, with or without an ante, and "On the flop", which shows how the solver plays every hand.
+- New tab, Review: load hand histories from PokerStars or GGPoker after a game. It compares your first choice before the flop with the charts, lists what to work on, and shows your result by seat and your biggest losses. The hands stay on your device.
+- "Sessions" is now called "Log", to make room. What you've saved is still there.
+- Updates now load only when every file of the new version has arrived, so old and new parts can't mix.
+- Checked: the shove chart for two players at 10 big blinds shoves 58% and calls 37%, the same as the published solution. In every solved flop, the best possible opponent could gain no more than about 1% of the pot.
+- Not yet: Review doesn't check choices after the flop, and full hands have only two players, a few bet sizes and typical ranges set by hand.
+
 ## 0.4 · 26 Dec 2026: report a problem
 - "Report a problem" and "Suggest an improvement" are at the bottom of every tab. Each opens an email to wordwise.fb@gmail.com, with "Hold'em coach" in the subject so it's easy to tell from WordWise and Board Solver mail.
 - A problem report fills in the version, the tab, and the hand or practice question on screen, so it can be tried again. Your logged sessions, wins and losses are never put in.
