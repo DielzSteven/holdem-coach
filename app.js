@@ -162,6 +162,22 @@ function show(){const h=location.hash.slice(1),v=V.includes(h)?h:'odds';for(cons
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});
 drawCards();calc();drawHands();show();
 
+/* Report a problem / Suggest an improvement: each opens an email with the details that help fix it. Money and sessions are never put in */
+const VERSION='0.4',FEEDBACK='wordwise.fb@gmail.com';
+const short=a=>a.filter(c=>c!=null).map(c=>RANKS[c>>2]+'shdc'[c&3]).join(' ')||'none';
+const mail=(subject,body)=>`mailto:${FEEDBACK}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g,'\r\n'))}`;
+function details(){
+  const v=V.find(k=>!$('v-'+k).hidden),L=[`Version ${VERSION}, ${v==='cheat-sheet'?'Guide':v[0].toUpperCase()+v.slice(1)} tab`];
+  if(v==='odds')L.push(`Cards: ${short(S.cards.slice(0,2))}`,`Board: ${short(S.cards.slice(2))}`,`Opponents: ${S.opps}, ${$('range').selectedOptions[0].text}, hit the flop: ${S.hit?'yes':'no'}`,`Pot ${S.pot||0}, to call ${S.call||0}`,`It said: ${$('eq').textContent}, ${$('verdict').textContent}`);
+  if(v==='hands')L.push(`Showing: ${$('htitle').textContent}, ${$('pos').querySelector('[aria-pressed=true]').textContent}`,$('hinfo').textContent);
+  if(v==='practice'&&Q)L.push(`Hand: ${short(Q.h)}${Q.b?`, board ${short(Q.b)}`:''}`,$('q').querySelector('h2').textContent,`Right answer: ${Q.right}. You picked: ${Q.got||'nothing yet'}`);
+  L.push(`Screen: ${innerWidth} x ${innerHeight}`,`Browser: ${navigator.userAgent}`);return L.join('\n');
+}
+const fill=()=>{$('rpgo').href=mail("Hold'em coach problem",`What went wrong?\n\n\nWhat did you expect to happen?\n\n\nA screenshot helps if you have one.\n\n--- Please leave this part in ---\n${details()}`);$('rpidea').href=mail("Hold'em coach idea","What would you like Hold'em coach to do, or do better?\n\n\n")};
+$('rpaddr').textContent=FEEDBACK;$('ver').textContent='Version '+VERSION;fill();
+for(const e of['pointerdown','focus','click'])$('rpgo').addEventListener(e,fill);
+$('rpcopy').onclick=async()=>{try{await navigator.clipboard.writeText(FEEDBACK);$('rpmsg').textContent='Copied.'}catch{$('rpmsg').textContent="Couldn't copy. Tap the address to select it."}};
+
 /* Installing and updates. Neither runs inside Claude, where the page can't be installed */
 let ask2;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask2=e;$('inst').hidden=false});
 $('inst').onclick=async()=>{if(!ask2)return;ask2.prompt();await ask2.userChoice.catch(()=>{});ask2=null;$('inst').hidden=true};

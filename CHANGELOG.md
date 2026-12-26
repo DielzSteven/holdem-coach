@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.4 · 26 Dec 2026: report a problem
+- "Report a problem" and "Suggest an improvement" are at the bottom of every tab. Each opens an email to wordwise.fb@gmail.com, with "Hold'em coach" in the subject so it's easy to tell from WordWise and Board Solver mail.
+- A problem report fills in the version, the tab, and the hand or practice question on screen, so it can be tried again. Your logged sessions, wins and losses are never put in.
+- "Copy address" is there for phones without an email app set up.
+
 ## 0.3 · 26 Dec 2026: on GitHub
 - The app has its own GitHub project and web address.
 - It can be installed on a phone or computer, and it works offline after the first visit.

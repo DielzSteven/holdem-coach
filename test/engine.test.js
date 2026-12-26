@@ -11,4 +11,7 @@ const v=s=>E.ev(C(s));
 assert(v('AsAhKsKhQsQd2c')>v('AsAhKsKhJsTd2c'));assert(v('As2h3d4c5s')<v('2h3d4c5s6s'));assert.strictEqual(v('AsKhQdJcTs2h3d'),v('AdKcQsJhTd4c5h'));
 assert.deepStrictEqual(E.outs(C('AsKs'),C('Qs7s2h')).map(o=>o.cards.length),[9,6]);
 assert.strictEqual(new Set(E.ORDER).size,169);assert.strictEqual(E.parse('77+,ATs+,A5s-A4s').size,8+4+2);
+// The version in the app is the newest one in the change log
+const fs=require('fs'),R=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
+assert.strictEqual(R('app.js').match(/VERSION='([\d.]+)'/)[1],R('CHANGELOG.md').match(/^## ([\d.]+)/m)[1]);
 console.log('All engine checks passed');

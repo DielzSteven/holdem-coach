@@ -19,6 +19,8 @@ Use it to study or to go over hands afterwards. Online poker rooms ban this kind
 
 Your sessions and scores stay in your own browser and are never sent anywhere. Copy the backup in Sessions to move them to another device.
 
+Found a problem or have an idea? Use the buttons at the bottom of the app, or write to wordwise.fb@gmail.com.
+
 To try it on a computer, run `python3 -m http.server` in this folder and open http://localhost:8000. To run the checks, use `node test/engine.test.js`.
 
 The starting hands are a guide for cash games with about 100 big blinds. Short stacks and tournaments need different ones.
