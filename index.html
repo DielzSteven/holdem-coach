@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" data-v="0.5"><head><meta charset="utf-8">
+<html lang="en" data-v="0.6"><head><meta charset="utf-8">
 <title>Hold'em coach</title>
-<meta name="claude:search" content="A Texas Hold'em study app. Enter your cards, the board and the bet to see your chance of winning and whether a call pays. It also has starting-hand charts by seat, five practice drills including solved full hands with graded choices, short-stack shove charts, a hand history checker, a log of wins and losses, and a cheat sheet of odds. Burgundy card table look with a four-colour deck. Also: poker odds calculator, equity calculator, pot odds trainer, preflop chart.">
+<meta name="claude:search" content="A Texas Hold'em study app. Enter your cards, the board and the bet to see your chance of winning and whether a call pays. It also has starting-hand charts by seat, six practice drills including solved full hands with graded choices, short-stack shove charts, a hand history checker, a log of wins and losses, and a cheat sheet of odds. Burgundy card table look with a four-colour deck. Also: poker odds calculator, equity calculator, pot odds trainer, preflop chart.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#5a0f28">
 <link rel="manifest" href="manifest.webmanifest">
@@ -77,9 +77,10 @@ h1{font-size:32px;padding-bottom:10px}nav{display:flex;gap:4px;max-width:100%}na
 </style>
 <div class="band"><div class="in two">
 <div class="stackv"><h2 id="htitle"></h2><div class="row" id="sit" role="group" aria-label="Situation"></div><div class="row" id="pos" role="group" aria-label="Seat"></div><div class="stackv" id="shortbox" hidden style="gap:10px"><label>You're<select id="def"><option value="0">Shoving or folding from this seat</option><option value="1">In the big blind, and this seat shoves</option></select></label><label><span>Stack: <span id="stkn"></span></span><input type="range" id="stk" min="0" max="15" step="1" style="padding:0;accent-color:var(--felt)"></label><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="ante" style="width:24px;min-height:24px;flex:none">There's an ante of 1 big blind</label><p class="soft">For tournaments, when you're down to about 15 big blinds or fewer. Solved for equal stacks and one caller at most. It counts chips and not prize money, so fold a little more near the prizes.</p></div>
+<div class="stackv" id="sixbox" hidden style="gap:10px"><label>Your seat<select id="sixseat"></select></label><label>What's happened<select id="sixline"></select></label><p class="soft">For six players with 100 big blinds. The raises here are small, like online. If your friends raise to 4 or 5 big blinds, fold the weaker half of the calling hands.</p><p class="soft" style="font-size:14px">Ranges: <a href="https://github.com/a-hanamoto/leakproof-preflop-ranges" style="color:inherit">Leakproof</a> 6max-100bb-norake 1.0.0, <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>, stored in a different format.</p></div>
 <div class="stackv" id="flopbox" hidden style="gap:10px"><label>Flop<select id="flop"></select></label><label>Who's choosing<select id="fnode"></select></label><div class="cards" id="fcards" style="--w:46px"></div></div>
 <p id="hsum"></p><div class="key" id="key"></div><p id="hinfo" style="font-size:18px;font-weight:600" aria-live="polite"></p>
-<p class="soft" id="hnote">These are starting points for a cash game with deep stacks (about 100 big blinds), close to what most training sites teach. Against players who call too much, drop the weakest hands and bet your good ones bigger. With a short stack in a tournament, the right ranges are different.</p></div>
+<p class="soft" id="hnote">These are starting points for a cash game with deep stacks (about 100 big blinds), from Leakproof's solved ranges for LJ onwards and set by hand for the first three seats. Against players who call too much, drop the weakest hands and bet your good ones bigger. With a short stack in a tournament, the right ranges are different.</p></div>
 <div><div class="grid" id="grid"></div><p class="soft" style="margin-top:8px;font-size:15px">Top right half is suited (s), bottom left is offsuit (o). Tap a hand for details.</p></div>
 </div></div>
 </section>
@@ -90,7 +91,7 @@ h1{font-size:32px;padding-bottom:10px}nav{display:flex;gap:4px;max-width:100%}na
 .line{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.line span{min-width:36px;padding:5px 5px;border-radius:99px;border:2px solid #ffffff66;font-size:13px;font-weight:600}.line .gone{opacity:.45}.line .me{background:var(--skybg);border-color:var(--skybg);color:#0c2230}
 #res{width:100%;min-height:150px}
 #prog{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;width:100%;text-align:start;font-size:15px}#prog b{display:block}.mini,.mini2{display:block;height:8px;border-radius:4px;background:#0000003d;margin-top:6px}.mini i,.mini2 i{display:block;height:100%;border-radius:4px;background:var(--skybg)}.mini2{background:var(--line);margin:0}.mini2 i{background:var(--sky)}
-.back{background:repeating-linear-gradient(45deg,#7fd0f7 0 5px,#4aa9d8 5px 10px);border:3px solid #fff}.opts .bar{grid-template-columns:9.5em 1fr 3em 3.2em;text-align:start}.opts em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}.felt .bar i{background:var(--skybg)}.opts .now span:first-child{font-weight:700}
+.back{background:repeating-linear-gradient(45deg,#7fd0f7 0 5px,#4aa9d8 5px 10px);border:3px solid #fff}.opts .bar{grid-template-columns:9.5em 1fr 3em 3.2em;text-align:start}.six .bar{grid-template-columns:9.5em 1fr 3em!important}.opts em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}.felt .bar i{background:var(--skybg)}.opts .now span:first-child{font-weight:700}
 .them{background:#fff;color:#2a0f19}.wk{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(60px,1fr) 3em 8.5em auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wk b{text-align:end}
 @media(max-width:620px){.wk{grid-template-columns:1fr auto}.wk .mini2{grid-column:1/-1;grid-row:2}#modes{flex-wrap:nowrap;justify-content:flex-start!important;overflow-x:auto;width:100%;padding-block:4px}#modes button{flex:none}#prog{font-size:14px;gap:8px 12px}.drill{gap:12px}#q .oval{padding-block:12px}.opts .bar{grid-template-columns:7.6em 1fr 2.6em 2.8em;gap:7px}}
 </style>
@@ -161,8 +162,9 @@ footer{border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;g
 <footer class="band"><div class="in"><div><h3>Found a problem or have an idea?</h3><p style="margin-top:8px">The buttons open an email. You can also write to <b id="rpaddr"></b>.</p><p class="soft" id="ver"></p></div>
 <div class="row"><a class="btn go" id="rpgo" href="#odds">Report a problem</a><a class="btn" id="rpidea" href="#odds">Suggest an improvement</a><button id="rpcopy">Copy address</button><span id="rpmsg" role="status"></span></div></div></footer>
 
-<script src="engine.js?v=0.5"></script>
-<script src="charts.js?v=0.5"></script>
-<script src="review.js?v=0.5"></script>
-<script src="app.js?v=0.5"></script>
+<script src="engine.js?v=0.6"></script>
+<script src="ranges.js?v=0.6"></script>
+<script src="charts.js?v=0.6"></script>
+<script src="review.js?v=0.6"></script>
+<script src="app.js?v=0.6"></script>
 </body></html>

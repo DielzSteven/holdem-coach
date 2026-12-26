@@ -2,7 +2,7 @@
 // A new version is only taken when every file of it has arrived, so old and new files never mix.
 // The version number is in index.html (data-v and the script addresses), app.js and the change log. test/engine.test.js checks they agree.
 const CACHE='holdem-coach',FONTS='holdem-coach-fonts',BASE=new URL('./',self.location).href;
-const FILES=['engine.js','charts.js','review.js','app.js','solved-0.js','solved-1.js','solved-2.js','manifest.webmanifest','icons/icon-192.png','icons/apple-180.png'];
+const FILES=['engine.js','ranges.js','charts.js','review.js','app.js','solved-0.js','solved-1.js','solved-2.js','manifest.webmanifest','icons/icon-192.png','icons/apple-180.png'];
 const keyOf=url=>{const u=new URL(url,BASE);u.search='';u.hash='';return u.href===BASE+'index.html'?BASE:u.href};
 const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw Error(f);return r};
 async function update(first){

@@ -12,6 +12,7 @@ Use it to study or to go over hands afterwards. Online poker rooms ban this kind
 |---|---|
 | `index.html` | The page and its styles |
 | `engine.js` | Ranks hands, deals out the rest of the hand to work out your odds, and finds the cards that help you |
+| `ranges.js` | What to do before the flop once someone raises, from Leakproof (see Credits) |
 | `charts.js` | Starting-hand charts, and the solved shove-or-fold charts |
 | `review.js` | Reads PokerStars and GGPoker hand histories and compares them with the charts |
 | `solved-0.js` to `solved-2.js` | The solved full hands: button against big blind, hijack against big blind, and a 30 big blind tournament |
@@ -28,3 +29,7 @@ Found a problem or have an idea? Use the buttons at the bottom of the app, or wr
 To try it on a computer, run `python3 -m http.server` in this folder and open http://localhost:8000. To run the checks, use `for t in test/*.js; do node $t; done`.
 
 The solved hands cover two players, a few bet sizes and ranges set by hand, so they're good for learning and not exact for every game. The starting hands are a guide for cash games with about 100 big blinds. Short stacks and tournaments need different ones.
+
+## Credits
+
+Preflop ranges: [Leakproof](https://github.com/a-hanamoto/leakproof-preflop-ranges) 6max-100bb-norake 1.0.0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: stored in a smaller format by `solver/ranges.py`. In the opening charts, a hand counts as a raise if it raises at least half the time.

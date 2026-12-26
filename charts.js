@@ -1,7 +1,11 @@
-if(typeof require==='function'&&typeof module!=='undefined')Object.assign(globalThis,require('./engine.js'));
-// Which hands to play before the flop. The deep-stack charts are hand-made starting points.
+if(typeof require==='function'&&typeof module!=='undefined')Object.assign(globalThis,require('./engine.js'),require('./ranges.js'));
+// Which hands to play before the flop. The first three seats at a nine-player table, and the pots where someone just calls,
+// are hand-made starting points. The other opening seats come from ranges.js, counting a hand that raises at least half the time.
 const SEATS=[['UTG','first to act, 9 players'],['UTG+1','second to act, 9 players'],['UTG+2','third to act, 9 players'],['LJ','the lojack, first to act with 6 players'],['HJ','the hijack, two seats before the button'],['CO','the cutoff, one seat before the button'],['BTN','the button'],['SB','the small blind']];
 const OPEN=['77+,ATs+,A5s,KTs+,QJs,JTs,T9s,AQo+','66+,ATs+,A5s-A4s,KTs+,QTs+,JTs,T9s,AQo+','55+,A9s+,A5s-A4s,KTs+,QTs+,JTs,T9s,98s,AJo+,KQo','44+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,87s,76s,ATo+,KJo+','22+,A2s+,K8s+,Q9s+,J9s+,T8s+,98s,87s,76s,65s,ATo+,KJo+,QJo','22+,A2s+,K5s+,Q8s+,J8s+,T8s+,97s+,87s,76s,65s,54s,A8o+,A5o,KTo+,QTo+,JTo','22+,A2s+,K2s+,Q4s+,J6s+,T6s+,96s+,85s+,75s+,64s+,53s+,A2o+,K8o+,Q9o+,J9o+,T8o+,98o','22+,A2s+,K2s+,Q5s+,J7s+,T7s+,96s+,86s+,75s+,65s,54s,A2o+,K9o+,Q9o+,J9o+,T9o'].map(parse);
+for(let i=0;i<5;i++)OPEN[i+3]=new Set(ORDER.filter(l=>mix6(i,l).f[1]>=.5));
+for(let i=0;i<3;i++)OPEN[i]=new Set([...OPEN[i]].filter(l=>OPEN[3].has(l))); // never looser than a later seat
+// Only for raises from the first three seats of nine, or big raises, which ranges.js doesn't cover
 const FACE=[{n:'They raised from an early seat',r:parse('QQ+,AKs,AKo,A5s'),c:parse('77-JJ,ATs-AQs,KJs+,QJs,JTs,AQo')},{n:'They raised from a late seat',r:parse('TT+,AQs+,A5s-A4s,KQs,AQo+'),c:parse('22-99,A9s-AJs,KTs-KJs,QTs+,JTs,T9s,98s,87s,76s,AJo,KQo')}];
 
 // Someone called the big blind without raising, the usual home-game start

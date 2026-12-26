@@ -1,6 +1,6 @@
 // The screens: Odds, Hands, Practice, Sessions and Guide. The poker maths is in engine.js
 {
-const VERSION='0.5';
+const VERSION='0.6';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const SU=['♠','♥','♦','♣'],SN=['spades','hearts','diamonds','clubs'],RN=['two','three','four','five','six','seven','eight','nine','ten','jack','queen','king','ace'];
 const pct=x=>Math.round(x*100)+'%',num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return n>=0&&isFinite(n)?n:0},fmt=n=>(Math.round(n*100)/100).toLocaleString();
@@ -10,10 +10,10 @@ const topSet=p=>{if(p>=1)return null;const S=new Set();let n=0;for(const l of OR
 const nice=l=>{const r=x=>x==='T'?'10':x;return l.length===2?`Pair of ${RN[RANKS.indexOf(l[0])]}${l[0]==='6'?'es':'s'}`:`${r(l[0])}${l.includes('T')?'-':''}${r(l[1])} ${l[2]==='s'?'suited':'offsuit'}`};
 
 // Everything worth keeping lives in S and is saved in this browser
-let S={cards:[...C('AsKsQs7s2h'),null,null],at:5,rank:null,opps:1,range:.4,hit:true,pot:'60',call:'20',sit:'open',pos:5,sel:'A9s',mode:'full',fspot:-1,fseat:-1,stk:8,ante:true,def:false,flop:'0-0',fnode:0,xp:0,day:{d:'',n:0,run:0},stats:{},miss:[],score:{hands:[0,0,0],call:[0,0,0]},log:[],draft:{}};
+let S={cards:[...C('AsKsQs7s2h'),null,null],at:5,rank:null,opps:1,range:.4,hit:true,pot:'60',call:'20',sit:'open',pos:5,sel:'A9s',mode:'full',fspot:-1,fseat:-1,stk:8,ante:true,def:false,flop:'0-0',six:11,fnode:0,xp:0,day:{d:'',n:0,run:0},stats:{},miss:[],score:{hands:[0,0,0],call:[0,0,0]},log:[],draft:{}};
 const KEY='holdem-coach-1';
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
-S.score={full:[0,0,0],shove:[0,0,0],hands:[0,0,0],call:[0,0,0],limp:[0,0,0],...S.score};
+S.score={full:[0,0,0],raise:[0,0,0],shove:[0,0,0],hands:[0,0,0],call:[0,0,0],limp:[0,0,0],...S.score};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let past=[];const mark=()=>{past.push(JSON.stringify([S.cards,S.at]));if(past.length>60)past.shift()};
 
@@ -74,24 +74,37 @@ addEventListener('keydown',e=>{
 
 /* Starting hands */
 const limpDo=(l,p)=>LIMP[p].r.has(l)?'Raise':LIMP[p].c.has(l)?'Call':'Fold',WHY={Raise:'You\'re likely ahead, so make them pay to stay in.',Call:'Worth a cheap look at the flop, but too weak to raise.',Fold:'Too weak, even for a cheap flop.'};
-const RIGHTS=[['Everyone folded to you','open'],['Someone just called','limp'],['Someone raised first','face'],['Short stack','short'],['On the flop','flop']];
+const RIGHTS=[['Everyone folded to you','open'],['Someone just called','limp'],['Someone raised','face'],['Short stack','short'],['On the flop','flop']];
 function drawHands(){
-  const m=S.sit,open=m==='open',limp=m==='limp',short=m==='short',flop=m==='flop',T=limp?LIMP:FACE;if((limp||m==='face')&&S.pos>1)S.pos=0;
+  const m=S.sit,open=m==='open',limp=m==='limp',short=m==='short',flop=m==='flop',face=m==='face',T=LIMP;if(limp&&S.pos>1)S.pos=0;
   $('sit').innerHTML=RIGHTS.map(([t,k])=>`<button data-k="${k}" aria-pressed="${m===k}">${t}</button>`).join('');
-  $('shortbox').hidden=!short;$('flopbox').hidden=!flop;$('hnote').hidden=short||flop;$('pos').hidden=flop;
-  if(flop)return drawFlop();
-  $('pos').innerHTML=(open||short?SEATS.map(s=>s[0]):limp?['You sit early','You sit late']:['From an early seat','From a late seat']).map((t,i)=>`<button data-p="${i}" aria-pressed="${S.pos===i}">${t}</button>`).join('');
+  $('shortbox').hidden=!short;$('flopbox').hidden=!flop;$('sixbox').hidden=!face;$('hnote').hidden=short||flop||face;$('pos').hidden=flop||face;
+  if(flop)return drawFlop();if(face)return drawSix();
+  $('pos').innerHTML=(open||short?SEATS.map(s=>s[0]):['You sit early','You sit late']).map((t,i)=>`<button data-p="${i}" aria-pressed="${S.pos===i}">${t}</button>`).join('');
   let r=new Set(),c=new Set();
   if(short){for(const l of ORDER)if(shove(l,S.pos,S.stk,S.ante,S.def))(S.def?c:r).add(l);$('stk').value=S.stk;$('stkn').textContent=`${STACKS[S.stk]} big blinds each`;$('ante').checked=S.ante;$('def').value=S.def?1:0}
   else{r=open?OPEN[S.pos]:T[S.pos].r;if(!open)c=T[S.pos].c}
-  $('htitle').textContent=open?'Which hands to raise first':limp?'When friends just call':short?S.def?'Calling a shove in the big blind':'When to shove all in':'What to do after a raise';
-  $('hsum').textContent=short?S.def?`${SEATS[S.pos][0]} shoves and everyone else folds. Call with ${pct(share(c))} of hands.`:`You're ${seatName(S.pos)}${S.pos?' and everyone before you folded':''}. Shove ${pct(share(r))} of hands and fold the rest.`:open?`${SEATS[S.pos][0]} is ${SEATS[S.pos][1]}. Raise ${pct(share(r))} of hands here and fold the rest.`:limp?`Raise ${pct(share(r))} of hands, call with ${pct(share(c))}, fold the rest. Raise to about 4 big blinds, plus one for each person who called. Go bigger if they call that too. In the big blind checking is free, so don't fold there.`:`${FACE[S.pos].n}. Re-raise ${pct(share(r))} of hands, call with ${pct(share(c))}, fold the rest.`;
-  $('key').innerHTML=(open?[['felt','Raise'],['tint','Fold']]:short?[S.def?['skybg','Call']:['felt','Shove'],['tint','Fold']]:[['felt',limp?'Raise':'Re-raise'],['skybg','Call'],['tint','Fold']]).map(([v,t])=>`<span><i style="background:var(--${v})"></i>${t}</span>`).join('');
+  $('htitle').textContent=open?'Which hands to raise first':limp?'When friends just call':short?S.def?'Calling a shove in the big blind':'When to shove all in':'';
+  $('hsum').textContent=short?S.def?`${SEATS[S.pos][0]} shoves and everyone else folds. Call with ${pct(share(c))} of hands.`:`You're ${seatName(S.pos)}${S.pos?' and everyone before you folded':''}. Shove ${pct(share(r))} of hands and fold the rest.`:open?`${SEATS[S.pos][0]} is ${SEATS[S.pos][1]}. Raise ${pct(share(r))} of hands here and fold the rest.`:limp?`Raise ${pct(share(r))} of hands, call with ${pct(share(c))}, fold the rest. Raise to about 4 big blinds, plus one for each person who called. Go bigger if they call that too. In the big blind checking is free, so don't fold there.`:'';
+  $('key').innerHTML=(open?[['felt','Raise'],['tint','Fold']]:short?[S.def?['skybg','Call']:['felt','Shove'],['tint','Fold']]:[['felt','Raise'],['skybg','Call'],['tint','Fold']]).map(([v,t])=>`<span><i style="background:var(--${v})"></i>${t}</span>`).join('');
   grid(l=>r.has(l)?'r':c.has(l)?'c':'');
-  $('hinfo').textContent=short?shoveWhy({h:[...pairOf(S.sel)],p:S.pos,ante:S.ante,def:S.def}):open?where(S.sel):limp?`${nice(S.sel)}: ${limpDo(S.sel,S.pos).toLowerCase()}. ${WHY[limpDo(S.sel,S.pos)]}`:`${nice(S.sel)}: ${r.has(S.sel)?'re-raise':c.has(S.sel)?'call':'fold'}.`;
+  $('hinfo').textContent=short?shoveWhy({h:[...pairOf(S.sel)],p:S.pos,ante:S.ante,def:S.def}):open?where(S.sel):limp?`${nice(S.sel)}: ${limpDo(S.sel,S.pos).toLowerCase()}. ${WHY[limpDo(S.sel,S.pos)]}`:'';
 }
 const pairOf=l=>{const x=RANKS.indexOf(l[0])*4,y=RANKS.indexOf(l[1])*4;return[x,l[2]==='s'?y:y+1]};
 function grid(cls,sty){let h='';for(let i=12;i>=0;i--)for(let j=12;j>=0;j--){const l=i===j?RANKS[i]+RANKS[i]:i>j?RANKS[i]+RANKS[j]+'s':RANKS[j]+RANKS[i]+'o';h+=`<button data-l="${l}" class="${cls(l)} ${l===S.sel?'sel':''}" ${sty?sty(l):''}>${l}</button>`}$('grid').innerHTML=h}
+// What to do once someone has raised, every seat, as a bar under each hand's name
+function drawSix(){
+  let k=SPOTS6[S.six]&&S.six>4?S.six:11;const d=SPOTS6[k],I=shown6(k),col=a=>a==='fold'?'line':a==='call'?'skybg':a==='allin'?'ink':'hot',mine=SPOTS6.map((x,i)=>[x,i]).filter(([x])=>x.raises&&x.seat===d.seat);
+  $('htitle').textContent=d.raises>1?'When they raise again':'When someone raises';
+  $('sixseat').innerHTML=['UTG','HJ','CO','BTN','SB','BB'].map(s=>`<option value="${s}">${cap(NAME6[s])}</option>`).join('');$('sixseat').value=d.seat;
+  $('sixline').innerHTML=mine.map(([x,i])=>`<option value="${i}">${story(x)}</option>`).join('');$('sixline').value=k;
+  $('hsum').textContent=`${story(d)}. Over all the hands you'd have here: ${I.map(i=>`${words6(d.acts[i]).toLowerCase()} ${pct(all6(k)[i])}`).join(', ')}.`;
+  $('key').innerHTML=I.map(i=>`<span><i style="background:var(--${col(d.acts[i])})"></i>${words6(d.acts[i])}</span>`).join('');
+  const O=[...I].reverse();
+  grid(l=>mix6(k,l)?'mix':'none',l=>{const x=mix6(k,l);if(!x)return'';let p=0;return`style="background:linear-gradient(90deg,${O.map(i=>{const a=p;p+=x.f[i]*100;return`var(--${col(d.acts[i])}) ${a}% ${p}%`}).join(',')}) bottom/100% 42% no-repeat var(--tint)"`});
+  const x=mix6(k,S.sel);$('hinfo').textContent=x?`${nice(S.sel)}: ${I.map(i=>[words6(d.acts[i]).toLowerCase(),x.f[i]]).filter(y=>y[1]).sort((a,b)=>b[1]-a[1]).map(y=>`${y[0]} ${pct(y[1])}`).join(', ')}.`:`${nice(S.sel)} wouldn't be here.`;
+}
+$('sixseat').onchange=()=>{S.six=SPOTS6.findIndex(d=>d.raises&&d.seat===$('sixseat').value);drawHands();save()};$('sixline').onchange=()=>{S.six=+$('sixline').value;drawHands();save()};
 // How the solver plays every hand on a flop: shares of each option, drawn as a bar under its name
 async function drawFlop(){
   $('htitle').textContent='How the best strategy plays a flop';$('hsum').textContent='Loading solved flops…';$('key').innerHTML=$('grid').innerHTML=$('hinfo').textContent='';
@@ -117,7 +130,7 @@ $('grid').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=b.dataset.l
 
 /* Practice */
 const any=a=>a[Math.random()*a.length|0],day=(o=0)=>{const n=new Date();n.setDate(n.getDate()+o);return[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
-const DRILL={full:'Full hands',hands:'Raise or fold',limp:'Friends just call',shove:'Shove or fold',call:'Call or fold'},GOAL=20;
+const DRILL={full:'Full hands',hands:'Raise or fold',raise:'Facing a raise',limp:'Friends just call',shove:'Shove or fold',call:'Call or fold'},GOAL=20;
 const SPOTS=[['Button against big blind','Cash game, 100 big blinds'],['Hijack against big blind','Cash game, 100 big blinds'],['Button against big blind, short','Tournament, 30 big blinds']];
 let Q=null,redo=null,drillErr='';
 const level=()=>{const x=S.xp||0,l=Math.floor(Math.sqrt(x/40))+1;return[l,(x-40*(l-1)**2)/(40*(l*l-(l-1)**2))]};
@@ -132,7 +145,7 @@ const today=()=>S.day.d===day()?S.day.n:0,run=()=>S.day.d===day()?S.day.run:S.da
 function keep(ok){ // mistakes go in a pile to redo, and leave it once answered right
   if(redo!=null){if(ok)S.miss=S.miss.filter(x=>x.id!==redo);redo=null}
   else if(!ok){const c={id:Date.now()+Math.random(),m:Q.m,h:Q.h,p:Q.p};
-    if(Q.m==='limp')c.n=Q.n;if(Q.m==='shove')Object.assign(c,{si:Q.si,ante:Q.ante,def:Q.def});if(Q.m==='call')Object.assign(c,{b:Q.b,pot:Q.pot,bet:Q.bet,nd:Q.nd,eq:Q.eq,right:Q.right});if(Q.m==='full')Object.assign(c,{h:null,sp:Q.sp,i:Q.i});
+    if(Q.m==='limp')c.n=Q.n;if(Q.m==='raise')Object.assign(c,{k:Q.k,right:Q.right});if(Q.m==='shove')Object.assign(c,{si:Q.si,ante:Q.ante,def:Q.def});if(Q.m==='call')Object.assign(c,{b:Q.b,pot:Q.pot,bet:Q.bet,nd:Q.nd,eq:Q.eq,right:Q.right});if(Q.m==='full')Object.assign(c,{h:null,sp:Q.sp,i:Q.i});
     S.miss.push(c);if(S.miss.length>40)S.miss.shift()}
   save();
 }
@@ -143,6 +156,7 @@ function ask(){
   redo=null;const m=S.mode;let h,i;
   if(m==='full')return startFull();
   if(m==='hands'){do{h=rnd(2);i=ORDER.indexOf(label(...h))}while((i>110&&Math.random()<.8)||(i<12&&Math.random()<.5));Q={m,h,p:Math.random()*8|0}}
+  else if(m==='raise')Q=raiseHand();
   else if(m==='limp'){do{h=rnd(2);i=ORDER.indexOf(label(...h))}while(i>95&&Math.random()<.85);Q={m,h,p:Math.random()*2|0,n:1+(Math.random()*3|0)}}
   else if(m==='shove'){const p=any([0,2,3,4,5,6,6,7,7]),si=any([2,3,4,5,6,7,8,9,10,11,12,13]),def=Math.random()<.35,ante=Math.random()<.7;
     // mostly hands near the edge, where the answer changes with the seat or the stack
@@ -154,6 +168,17 @@ function ask(){
     if(!best)return ask();Q=best;Q.eq=simulate(Q.h,Q.b,1,R,true,20000).eq}
   if(!Q.right)Q.right=rights[m](Q);drawDrill();
 }
+// Facing a raise: what happened, in words, from the seat that has to act
+const NAME6={UTG:'UTG',HJ:'the hijack',CO:'the cutoff',BTN:'the button',SB:'the small blind',BB:'the big blind'},cap=s=>s[0].toUpperCase()+s.slice(1);
+function story(d){let k=0;return cap(d.line.split(', ').map(p=>{const[w,...a]=p.split(' '),n=w===d.seat?'you':NAME6[w],to=a[1]?a[1].replace('bb',''):'';k++;return a[0]==='allin'?`${n} ${w===d.seat?'go':'goes'} all in`:k===1?`${n} raise${w===d.seat?'':'s'} to ${to}`:`${n} make${w===d.seat?'':'s'} it ${to}`}).join(', then '))}
+const words6=a=>a==='fold'?'Fold':a==='call'?'Call':a==='allin'?'All in':`Raise to ${a.replace(/raise |bb/g,'')}`;
+const all6=k=>{const d=SPOTS6[k];if(!d.all){const t=d.acts.map(()=>0);let n=0;for(const l of ORDER){const x=mix6(k,l);if(x){const w=count(l)*x.reach;n+=w;x.f.forEach((f,i)=>t[i]+=f*w)}}d.all=t.map(x=>x/n)}return d.all};
+const shown6=k=>SPOTS6[k].acts.map((a,i)=>i).filter(i=>all6(k)[i]>=.01); // leave out choices the solver practically never makes
+function raiseHand(){
+  const w=Math.random(),n=w<.65?1:w<.92?2:3,K=SPOTS6.map((d,i)=>i).filter(i=>n===3?SPOTS6[i].raises>=3:SPOTS6[i].raises===n),k=any(K);
+  for(;;){const h=rnd(2),x=mix6(k,label(...h));if(!x||Math.random()>x.reach)continue;if(x.f[0]===1&&Math.random()<.8||Math.max(...x.f)===1&&Math.random()<.3)continue;return{m:'raise',h,k,right:words6(SPOTS6[k].acts[x.f.indexOf(Math.max(...x.f))])}}
+}
+
 
 /* Full hands: every choice in these was solved ahead of time (see solver/). Files load when first needed */
 const SOLVED=typeof window.SOLVED==='object'?window.SOLVED:(window.SOLVED={}),loading={};
@@ -232,6 +257,9 @@ const low=s=>(s||'').toLowerCase().replace(/^(pair|flush|straight|full house|str
 const seatName=p=>['first to act (UTG)','second to act (UTG+1)','third to act (UTG+2)','in the lojack (LJ)','in the hijack (HJ)','in the cutoff (CO)','on the button','in the small blind'][p];
 function shoveWhy(q){const l=label(...q.h),m=shoveMax(l,q.p,q.ante,q.def),v=q.def?`call a shove from ${SEATS[q.p][0]}`:`shove ${q.p===7?'from the small blind':q.p===6?'from the button':'from '+SEATS[q.p][0]}`;
   return!m?`${nice(l)}: never ${v}, even with 2 big blinds.`:m===20?`${nice(l)}: ${v} with 20 big blinds or fewer.`:`${nice(l)}: ${v} with ${m} big blinds or fewer.`}
+// Hands the solver mixes have more than one right answer: anything it does at least a quarter of the time
+const isRight=q=>q.m==='raise'?mix6(q.k,label(...q.h)).f[SPOTS6[q.k].acts.findIndex(a=>words6(a)===q.got)]>=.24:q.got===q.right;
+function raiseWhy(q){const f=mix6(q.k,label(...q.h)).f,n=f.filter(x=>x>=.24).length;return n>1?`${nice(label(...q.h))} is a mix. The best strategy does more than one thing with it, so opponents can't read you.`:`${nice(label(...q.h))} ${f.some(x=>x>.99)?'always':'nearly always'} does this here.`}
 function drawDrill(){
   const m=Q.m;
   $('modes').innerHTML=Object.entries(DRILL).map(([k,t])=>`<button data-m="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('')+(S.miss.length||S.mode==='miss'?`<button data-m="miss" aria-pressed="${S.mode==='miss'}">My mistakes (${S.miss.length})</button>`:'');
@@ -241,15 +269,16 @@ function drawDrill(){
   else{
   const hero=`<div class="cards" style="--w:84px">${Q.h.map(c=>card(c)).join('')}</div>`,line=`<div class="line">${SEATS.map((s,i)=>`<span class="${Q.def?i===Q.p?'them':'gone':i<Q.p?'gone':i===Q.p?'me':''}">${s[0]}</span>`).join('')}<span class="${Q.def?'me':''}">BB</span></div>`;
   $('q').innerHTML=m==='hands'?`${line}<h2>You're ${seatName(Q.p)}</h2><p class="soft">${Q.p?'Everyone before you folded.':"Nine players at the table."}</p>${hero}`
+   :m==='raise'?`<h2>You're ${{UTG:'first to act',BTN:'on the button'}[SPOTS6[Q.k].seat]||'in '+NAME6[SPOTS6[Q.k].seat]}</h2><p>${story(SPOTS6[Q.k])}.</p><p class="soft">6 players, 100 big blinds each. Pot ${fmt(SPOTS6[Q.k].pot)}, and it costs you ${fmt(SPOTS6[Q.k].call)} to call.</p>${hero}`
    :m==='shove'?`${line}<h2>${Q.def?`${SEATS[Q.p][0]} shoves and you're in the big blind`:`You're ${seatName(Q.p)}`}</h2><p class="soft">${Q.def?'':Q.p?'Everyone before you folded. ':''}Everyone has ${STACKS[Q.si]} big blinds. ${Q.ante?'There\'s an ante of 1 big blind.':'No ante.'}</p>${hero}`
    :m==='limp'?`<h2>${Q.n===1?'One friend has':['','','Two','Three'][Q.n]+' friends have'} just called</h2><p class="soft">${Q.p?"You're in a late seat, on or near the button.":"You're in an early seat, with most of the table still to act."}</p>${hero}`
    :`<div class="cards" style="--w:54px">${Q.b.map(c=>card(c)).join('')}</div>${hero}<h2>They go all in for ${Q.bet}</h2><p class="soft">The pot was ${Q.pot} before the bet. They play loosely and have hit something or have a draw.</p>`;
-  const opts=m==='hands'?['Raise','Fold']:m==='shove'?[Q.def?'Call':'Shove','Fold']:m==='limp'?['Raise','Call','Fold']:['Call','Fold'];
+  const opts=m==='hands'?['Raise','Fold']:m==='raise'?shown6(Q.k).map(i=>words6(SPOTS6[Q.k].acts[i])):m==='shove'?[Q.def?'Call':'Shove','Fold']:m==='limp'?['Raise','Call','Fold']:['Call','Fold'];
   $('ans').innerHTML=Q.got?'<button class="go" data-next>Next hand</button>':opts.map(o=>`<button class="ans" data-a="${o}">${o}</button>`).join('');
-  $('res').innerHTML=!Q.got?'':`<h2>${Q.got===Q.right?'Right':'Not this time'}: ${Q.right.toLowerCase()}</h2><p style="margin-top:8px">${m==='hands'?where(label(...Q.h)):m==='shove'?shoveWhy(Q):m==='limp'?`${nice(label(...Q.h))}. ${WHY[Q.right]}`:`You pay ${Q.bet} to win ${Q.pot+Q.bet}, so you need ${pct(Q.nd)}. You have ${pct(Q.eq)}.`}</p>${m!=='call'?'':`<div class="eqb">${bar(Q.eq,Q.nd)}</div>`}`}
+  $('res').innerHTML=!Q.got?'':`<h2>${isRight(Q)?'Right':'Not this time'}: ${(isRight(Q)?Q.got:m==='raise'?SPOTS6[Q.k].acts.map(words6).filter((t,i)=>mix6(Q.k,label(...Q.h)).f[i]>=.24).join(' or '):Q.right).toLowerCase()}</h2><p style="margin-top:8px">${m==='hands'?where(label(...Q.h)):m==='raise'?raiseWhy(Q):m==='shove'?shoveWhy(Q):m==='limp'?`${nice(label(...Q.h))}. ${WHY[Q.right]}`:`You pay ${Q.bet} to win ${Q.pot+Q.bet}, so you need ${pct(Q.nd)}. You have ${pct(Q.eq)}.`}</p>${m==='raise'?`<div class="opts six" style="margin-top:12px">${shown6(Q.k).map(i=>[words6(SPOTS6[Q.k].acts[i]),mix6(Q.k,label(...Q.h)).f[i]]).map(([t,f])=>`<div class="bar ${t===Q.got?'now':''}"><span>${t}${t===Q.got?' (you)':''}</span><span><i style="width:${Math.max(f*100,.6)}%"></i></span><b>${pct(f)}</b></div>`).join('')}</div>`:''}${m!=='call'?'':`<div class="eqb">${bar(Q.eq,Q.nd)}</div>`}`}
   const[a,b,c]=S.score[m];$('score').textContent=b?m==='full'?`${pct(a/b)} good choices out of ${b}. ${c} in a row.`:`${a} right out of ${b} (${pct(a/b)}). ${c} in a row.`:'No answers yet.';$('zero').hidden=!b;drawStats();
 }
-const KEYS={hands:q=>`Raise or fold: ${q.p<3?'early seats':q.p<5?'middle seats':q.p<7?'cutoff and button':'small blind'}`,limp:q=>`Friends just call: ${q.p?'late seat':'early seat'}`,shove:q=>q.def?'Shove or fold: calling a shove':`Shove or fold: ${q.p<5?'early and middle seats':'late seats'}`,call:q=>`Call or fold: ${q.b.length===3?'flop':'turn'}`};
+const KEYS={raise:q=>{const d=SPOTS6[q.k];return`Facing a raise: ${d.raises>1?'after a re-raise':d.seat==='BB'?'in the big blind':'in other seats'}`},hands:q=>`Raise or fold: ${q.p<3?'early seats':q.p<5?'middle seats':q.p<7?'cutoff and button':'small blind'}`,limp:q=>`Friends just call: ${q.p?'late seat':'early seat'}`,shove:q=>q.def?'Shove or fold: calling a shove':`Shove or fold: ${q.p<5?'early and middle seats':'late seats'}`,call:q=>`Call or fold: ${q.b.length===3?'flop':'turn'}`};
 function drawStats(){
   const E=Object.entries(S.stats).map(([k,[m,n,ok,loss]])=>({k,m,n,r:ok/n,loss})).filter(x=>x.n>=3).sort((a,b)=>a.r-b.r);
   $('stats').hidden=!E.length;$('weak').innerHTML=E.map(x=>`<div class="wk"><span>${esc(x.k)}</span><span class="mini2"><i style="width:${x.r*100}%"></i></span><b>${pct(x.r)}</b><small class="soft">${x.n} answers${x.loss>.05?`, ${bb(x.loss/x.n)} lost each`:''}</small><button data-w="${esc(x.m)}">Practice</button></div>`).join('');
@@ -259,29 +288,29 @@ $('modes').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset
 for(const k of['fspot','fseat']){$(k).value=S[k];$(k).onchange=()=>{S[k]=+$(k).value;save();ask()}}
 $('ans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('next'in d)ask();else if('c'in d)choose(+d.c);else if('go'in d){Q.node=Q.got.t[5][Q.got.a][2];step()}
-  else{Q.got=d.a;const ok=Q.got===Q.right;record(Q.m,KEYS[Q.m](Q),ok);keep(ok);drawDrill()}
+  else{Q.got=d.a;const ok=isRight(Q);record(Q.m,KEYS[Q.m](Q),ok);keep(ok);drawDrill()}
   $('ans').querySelector('button')?.focus({preventScroll:true})};
 $('zero').onclick=()=>{S.score[Q.m]=[0,0,0];save();drawDrill()};
 
 /* Review: reads hand histories on this device */
 let RV=null;
-const KIND={open:['when everyone folded to you','hands'],limp:['after someone just called','limp'],face:['facing a raise',''],shove:['with a short stack','shove']},DID={Fold:'folded',Call:'called',Raise:'raised',Check:'checked'};
+const KIND={open:['when everyone folded to you','hands'],limp:['after someone just called','limp'],face:['facing a raise','raise'],again:['after you raised and got re-raised','raise'],shove:['with a short stack','shove']},DID={Fold:'folded',Call:'called',Raise:'raised',Check:'checked'};
 const sgn=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(Math.round(n*10)/10));
 function drawReview(){
   const o=$('rout');if(!RV){o.innerHTML='';return}
   if(!RV.n){o.innerHTML=`<p class="err">No hands found in that text. It reads No Limit Hold'em histories from PokerStars and GGPoker.</p>`;return}
   const r=RV;
-  o.innerHTML=`<h2>${r.leaks.length?`You ${DID[r.leaks[0].did]} ${r.leaks[0].list.length} hand${r.leaks[0].list.length>1?'s':''} the charts ${r.leaks[0].want.toLowerCase()}, ${KIND[r.leaks[0].kind][0]}`:'Your first choices match the charts'}</h2>
-  <div class="figs">${[[r.n,r.n===1?'hand':'hands'],[sgn(r.net),'big blinds won or lost'],[r.checked?pct(r.right/r.checked):'–',`of ${r.checked} first choices match the charts`],[pct(r.vpip/r.n),'of hands played'],[pct(r.pfr/r.n),'of hands raised']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+  o.innerHTML=`<h2>${r.leaks.length?`You ${DID[r.leaks[0].did]} ${r.leaks[0].list.length} hand${r.leaks[0].list.length>1?'s':''} the charts ${r.leaks[0].want.toLowerCase()}, ${KIND[r.leaks[0].kind][0]}`:'Your choices match the charts'}</h2>
+  <div class="figs">${[[r.n,r.n===1?'hand':'hands'],[sgn(r.net),'big blinds won or lost'],[r.checked?pct(r.right/r.checked):'–',`of ${r.checked} choices match the charts`],[pct(r.vpip/r.n),'of hands played'],[pct(r.pfr/r.n),'of hands raised']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
   ${r.n<200?'<p class="soft">Winnings over a few hundred hands are mostly luck. Look at the choices first.</p>':''}
-  <div class="two"><div class="stackv"><h3>What to work on</h3>${r.leaks.length?r.leaks.slice(0,6).map(g=>`<div class="leak"><b>You ${DID[g.did]}, the chart says ${g.want.toLowerCase()}, ${KIND[g.kind][0]}: ${g.list.length}</b><p class="soft">${g.list.slice(0,8).map(c=>`${c.l} (${esc(c.spot)})`).join(', ')}${g.list.length>8?` and ${g.list.length-8} more`:''}</p><button data-d="${KIND[g.kind][1]}">${KIND[g.kind][1]?'Practice this':'See the chart'}</button></div>`).join(''):'<p>Nothing stood out before the flop.</p>'}</div>
+  <div class="two"><div class="stackv"><h3>What to work on</h3>${r.leaks.length?r.leaks.slice(0,6).map(g=>`<div class="leak"><b>You ${DID[g.did]}, the chart says ${g.want.toLowerCase()}, ${KIND[g.kind][0]}: ${g.list.length}</b><p class="soft">${g.list.slice(0,8).map(c=>`${c.l} (${esc(c.spot)})`).join(', ')}${g.list.length>8?` and ${g.list.length-8} more`:''}</p><button data-d="${KIND[g.kind][1]}">Practice this</button></div>`).join(''):'<p>Nothing stood out before the flop.</p>'}</div>
   <div class="stackv"><h3>Result by seat</h3><table><thead><tr><th>Seat</th><th class="n">Hands</th><th class="n">Played</th><th class="n">Result</th></tr></thead><tbody>${r.by.filter(p=>p.n).map(p=>`<tr><td>${p.p}</td><td class="n">${p.n}</td><td class="n">${pct(p.vpip/p.n)}</td><td class="n">${sgn(p.net)}</td></tr>`).join('')}</tbody></table>
   ${r.worst.length?`<h3>Your biggest losses</h3>${r.worst.map((h,i)=>`<div class="row"><span class="cards" style="--w:30px;gap:3px">${[...h.cards,...h.board].map((c,j)=>card(c,`style="box-shadow:0 0 0 1px #0003;border-radius:4px;${j===2?'margin-inline-start:10px':''}"`)).join('')}</span><b>${sgn(h.net)}</b><button data-o="${i}">Open in Odds</button></div>`).join('')}`:''}</div></div>
-  <p class="soft">This checks your first choice before the flop with 40 big blinds or more, or short stacks of 15 or fewer. It skips big blind hands, hands after a re-raise, and everything after the flop.${r.bad?` ${r.bad} hand${r.bad>1?'s':''} couldn't be read.`:''}</p>`;
+  <p class="soft">This checks your choices before the flop with 40 big blinds or more, or short stacks of 15 or fewer. Where the best strategy mixes, any choice it makes a quarter of the time counts as right. It skips pots where someone raised and others called, and everything after the flop.${r.bad?` ${r.bad} hand${r.bad>1?'s':''} couldn't be read.`:''}</p>`;
 }
 $('rgo').onclick=()=>{RV=review($('rtext').value);drawReview()};
 $('rfile').onchange=async e=>{const t=await Promise.all([...e.target.files].map(f=>f.text()));$('rtext').value='';RV=review(t.join('\n\n'));drawReview();e.target.value=''};
-$('rout').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d===''){S.sit='face';S.pos=1;drawHands();save();location.hash='hands'}else if(b.dataset.d){S.mode=b.dataset.d;save();Q=null;location.hash='practice'}else{const h=RV.worst[+b.dataset.o];mark();S.cards=[...h.cards,...h.board,...Array(7)].slice(0,7).map(c=>c??null);S.rank=null;next();redraw();location.hash='odds'}};
+$('rout').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){S.mode=b.dataset.d;save();Q=null;location.hash='practice'}else{const h=RV.worst[+b.dataset.o];mark();S.cards=[...h.cards,...h.board,...Array(7)].slice(0,7).map(c=>c??null);S.rank=null;next();redraw();location.hash='odds'}};
 
 /* Sessions */
 const sign=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));let gone=null;

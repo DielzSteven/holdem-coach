@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 0.6 · 26 Dec 2026: solved ranges for when someone raises
+You asked for a database of solved spots. I compared what's free online and used the one whose licence allows it and whose source is clear.
+- The preflop ranges from Leakproof are in: 78 solved decisions for six players with 100 big blinds, free to use with credit (CC BY 4.0).
+- New in Practice: "Facing a raise", from every seat. It includes defending the big blind, and what to do when you raise and they raise again. When the best strategy mixes, more than one answer is right.
+- Hands: "Someone raised" now shows these ranges in place of the two small charts I made by hand. The opening charts from LJ to the small blind come from them too.
+- Review: it now checks big blind hands, and your answer when someone re-raises you.
+- PokerBench, a research set with 510,000 solved spots after the flop, is the best one I found for later. Its preflop half isn't usable here, because its paper says it was taken from GTO Wizard.
+
 ## 0.5 · 26 Dec 2026: full hands, short stacks and a check on the hands you've played
 You asked for it to work like GTO Wizard, GTO Strategy, DTO Poker Trainer and Poker Trainer.
 - New in Practice: "Full hands". You play the flop, turn and river against an opponent who uses the best strategy. After each choice it shows what the solver does with your hand, how often, and what your choice cost. You can pick the situation and your seat.
