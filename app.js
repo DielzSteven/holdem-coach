@@ -1,6 +1,6 @@
 // The screens: Odds, Hands, Practice, Sessions and Guide. The poker maths is in engine.js
 {
-const VERSION='0.6';
+const VERSION='0.7';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const SU=['♠','♥','♦','♣'],SN=['spades','hearts','diamonds','clubs'],RN=['two','three','four','five','six','seven','eight','nine','ten','jack','queen','king','ace'];
 const pct=x=>Math.round(x*100)+'%',num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return n>=0&&isFinite(n)?n:0},fmt=n=>(Math.round(n*100)/100).toLocaleString();
@@ -10,10 +10,10 @@ const topSet=p=>{if(p>=1)return null;const S=new Set();let n=0;for(const l of OR
 const nice=l=>{const r=x=>x==='T'?'10':x;return l.length===2?`Pair of ${RN[RANKS.indexOf(l[0])]}${l[0]==='6'?'es':'s'}`:`${r(l[0])}${l.includes('T')?'-':''}${r(l[1])} ${l[2]==='s'?'suited':'offsuit'}`};
 
 // Everything worth keeping lives in S and is saved in this browser
-let S={cards:[...C('AsKsQs7s2h'),null,null],at:5,rank:null,opps:1,range:.4,hit:true,pot:'60',call:'20',sit:'open',pos:5,sel:'A9s',mode:'full',fspot:-1,fseat:-1,stk:8,ante:true,def:false,flop:'0-0',six:11,fnode:0,xp:0,day:{d:'',n:0,run:0},stats:{},miss:[],score:{hands:[0,0,0],call:[0,0,0]},log:[],draft:{}};
+let S={cards:[...C('AsKsQs7s2h'),null,null],at:5,rank:null,opps:1,range:.4,hit:true,pot:'60',call:'20',sit:'open',pos:5,sel:'A9s',mode:'full',fspot:-1,fseat:-1,fstreet:-1,fkind:-1,stk:8,ante:true,def:false,flop:'0-0',six:11,fnode:0,xp:0,day:{d:'',n:0,run:0},stats:{},miss:[],score:{hands:[0,0,0],call:[0,0,0]},log:[],draft:{}};
 const KEY='holdem-coach-1';
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
-S.score={full:[0,0,0],raise:[0,0,0],shove:[0,0,0],hands:[0,0,0],call:[0,0,0],limp:[0,0,0],...S.score};
+S.score={full:[0,0,0],spot:[0,0,0],raise:[0,0,0],shove:[0,0,0],hands:[0,0,0],call:[0,0,0],limp:[0,0,0],...S.score};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let past=[];const mark=()=>{past.push(JSON.stringify([S.cards,S.at]));if(past.length>60)past.shift()};
 
@@ -130,7 +130,7 @@ $('grid').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=b.dataset.l
 
 /* Practice */
 const any=a=>a[Math.random()*a.length|0],day=(o=0)=>{const n=new Date();n.setDate(n.getDate()+o);return[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
-const DRILL={full:'Full hands',hands:'Raise or fold',raise:'Facing a raise',limp:'Friends just call',shove:'Shove or fold',call:'Call or fold'},GOAL=20;
+const DRILL={full:'Full hands',spot:'Quick spots',hands:'Raise or fold',raise:'Facing a raise',limp:'Friends just call',shove:'Shove or fold',call:'Call or fold'},GOAL=20;
 const SPOTS=[['Button against big blind','Cash game, 100 big blinds'],['Hijack against big blind','Cash game, 100 big blinds'],['Button against big blind, short','Tournament, 30 big blinds']];
 let Q=null,redo=null,drillErr='';
 const level=()=>{const x=S.xp||0,l=Math.floor(Math.sqrt(x/40))+1;return[l,(x-40*(l-1)**2)/(40*(l*l-(l-1)**2))]};
@@ -145,16 +145,16 @@ const today=()=>S.day.d===day()?S.day.n:0,run=()=>S.day.d===day()?S.day.run:S.da
 function keep(ok){ // mistakes go in a pile to redo, and leave it once answered right
   if(redo!=null){if(ok)S.miss=S.miss.filter(x=>x.id!==redo);redo=null}
   else if(!ok){const c={id:Date.now()+Math.random(),m:Q.m,h:Q.h,p:Q.p};
-    if(Q.m==='limp')c.n=Q.n;if(Q.m==='raise')Object.assign(c,{k:Q.k,right:Q.right});if(Q.m==='shove')Object.assign(c,{si:Q.si,ante:Q.ante,def:Q.def});if(Q.m==='call')Object.assign(c,{b:Q.b,pot:Q.pot,bet:Q.bet,nd:Q.nd,eq:Q.eq,right:Q.right});if(Q.m==='full')Object.assign(c,{h:null,sp:Q.sp,i:Q.i});
+    if(Q.m==='limp')c.n=Q.n;if(Q.m==='raise')Object.assign(c,{k:Q.k,right:Q.right});if(Q.m==='shove')Object.assign(c,{si:Q.si,ante:Q.ante,def:Q.def});if(Q.m==='call')Object.assign(c,{b:Q.b,pot:Q.pot,bet:Q.bet,nd:Q.nd,eq:Q.eq,right:Q.right});if(Q.m==='full')Object.assign(c,{h:null,sp:Q.sp,i:Q.i});if(Q.m==='spot')Object.assign(c,{h:null,i:Q.i});
     S.miss.push(c);if(S.miss.length>40)S.miss.shift()}
   save();
 }
 const rights={hands:q=>OPEN[q.p].has(label(...q.h))?'Raise':'Fold',limp:q=>limpDo(label(...q.h),q.p),shove:q=>shove(label(...q.h),q.p,q.si,q.ante,q.def)?q.def?'Call':'Shove':'Fold'};
 function ask(){
   drillErr='';
-  if(S.mode==='miss'){const x=S.miss[0];if(!x){S.mode='full';return ask()}redo=x.id;Q={...x};S.miss.push(S.miss.shift());if(x.m==='full')return startFull(x.sp,x.i);if(!Q.right)Q.right=rights[x.m](Q);return drawDrill()}
+  if(S.mode==='miss'){const x=S.miss[0];if(!x){S.mode='full';return ask()}redo=x.id;Q={...x};S.miss.push(S.miss.shift());if(x.m==='full')return startFull(x.sp,x.i);if(x.m==='spot')return startSpot(x.i);if(!Q.right)Q.right=rights[x.m](Q);return drawDrill()}
   redo=null;const m=S.mode;let h,i;
-  if(m==='full')return startFull();
+  if(m==='full')return startFull();if(m==='spot')return startSpot();
   if(m==='hands'){do{h=rnd(2);i=ORDER.indexOf(label(...h))}while((i>110&&Math.random()<.8)||(i<12&&Math.random()<.5));Q={m,h,p:Math.random()*8|0}}
   else if(m==='raise')Q=raiseHand();
   else if(m==='limp'){do{h=rnd(2);i=ORDER.indexOf(label(...h))}while(i>95&&Math.random()<.85);Q={m,h,p:Math.random()*2|0,n:1+(Math.random()*3|0)}}
@@ -179,6 +179,58 @@ function raiseHand(){
   for(;;){const h=rnd(2),x=mix6(k,label(...h));if(!x||Math.random()>x.reach)continue;if(x.f[0]===1&&Math.random()<.8||Math.max(...x.f)===1&&Math.random()<.3)continue;return{m:'raise',h,k,right:words6(SPOTS6[k].acts[x.f.indexOf(Math.max(...x.f))])}}
 }
 
+
+// Quick spots: one choice on the flop, turn or river, with the solver's main play. Data in spots.js
+let BI=null;
+function benchIndex(){ // where each spot starts, its street, and whether you can check (0), face a bet (1) or face a raise (2)
+  const D=window.BENCH.data,s=typeof atob==='function'?atob(D.s):'',B=Uint8Array.from(s,c=>c.charCodeAt(0)),at=[],tag=[];let o=0;
+  while(o<B.length){at.push(o);const f=B[o+1],st=f&3,a=o+9+st,n=B[a];let l=-1;for(let i=a+1;i<=a+n;i++){l=B[i];if(l>1&&l<4)i++}
+    tag.push(st*3+(l===2?1:l===3?2:0));o=a+1+n;for(let m=f>>3&7;m;m--)o+=[0,1,5].includes(B[o])?1:2}
+  BI={B,at,tag};
+}
+function benchSpot(i){
+  const{B,at}=BI,D=window.BENCH.data;let o=at[i];const pre=D.pre[B[o++]],f=B[o++],street=f&3,ip=f>>2&1,nm=f>>3&7,best=f>>6,pot=B[o++]|B[o++]<<8,h=[B[o++],B[o++]],b=[];for(let k=0;k<3+street;k++)b.push(B[o++]);
+  const end=o+1+B[o++],acts=[],moves=[];while(o<end){const k=B[o++];acts.push(k>1&&k<4?[k,B[o++]]:[k])}for(let k=0;k<nm;k++){const c=B[o++];moves.push(c===2||c===3||c===6?[c,B[o++]]:[c])}
+  const p=pre.split('/'),S=100-parseFloat(p.filter(x=>x.endsWith('bb')).pop()),put=[0,0],now=[0,0];let w=0; // 0 acts first after the flop
+  for(const a of acts){if(a[0]===4){put[0]+=now[0];put[1]+=now[1];now[0]=now[1]=0;w=0;continue}if(a[0]===1)now[w]=now[1-w];else if(a[0]>1)now[w]=a[1];w=1-w}
+  return{pre,street,ip,pot,h,b,acts,moves,best,toCall:now[1-ip]-now[ip],S,left:S-put[ip]-now[ip],theirs:S-put[1-ip]-now[1-ip]};
+}
+// end of unpacking
+let benchLoad=null;
+const loadBench=()=>BI?Promise.resolve():benchLoad||(benchLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`spots.js?v=${VERSION}`;s.onload=()=>{try{benchIndex();ok()}catch(e){no(e)}};s.onerror=()=>{benchLoad=null;s.remove();no()};document.body.append(s)}));
+async function startSpot(i){
+  if(!BI){Q={m:'spot',wait:true};drawDrill();const me=Q;try{await loadBench()}catch{if(Q===me){drillErr="The spots didn't load. Check your connection and try again, or pick another drill.";drawDrill()}return}if(Q!==me)return}
+  if(i==null||i>=BI.at.length){const ok=t=>(S.fstreet<0||(t/3|0)===S.fstreet)&&(S.fkind<0||t%3===S.fkind);do i=Math.random()*BI.at.length|0;while(!ok(BI.tag[i]))}
+  const x=benchSpot(i),f=mixSuits();Q={m:'spot',i,...x,h:x.h.map(f),b:x.b.map(f)};Q.kind=BI.tag[i]%3;drawDrill();
+}
+// The order the seats act in after the flop
+const SEATN={UTG:'UTG',HJ:'the hijack',CO:'the cutoff',BTN:'the button',SB:'the small blind',BB:'the big blind'},AFTER=['SB','BB','UTG','HJ','CO','BTN'];
+function spotSeats(q){const s=[...new Set(q.pre.split('/').filter(x=>/^[A-Z]/.test(x)))].sort((a,b)=>AFTER.indexOf(a)-AFTER.indexOf(b));return{me:s[q.ip],them:s[1-q.ip]}}
+function spotStory(q){
+  const{me}=spotSeats(q),P=q.pre.split('/'),who=s=>s===me?'you':SEATN[s],L=[];let k=0;
+  const v=(w,one,many)=>`${who(w)} ${w===me?one:many}`,A=[];
+  for(let i=0;i<P.length;i+=2){const s=P[i],a=P[i+1];A.push(a==='call'?v(s,'call','calls'):k++?v(s,`make it ${parseFloat(a)}`,`makes it ${parseFloat(a)}`):v(s,`raise to ${parseFloat(a)}`,`raises to ${parseFloat(a)}`))}
+  L.push(['Before the flop',A]);let w=0,cur=[],n=0;const seat=i=>i===q.ip?me:spotSeats(q).them,now=[0,0],put=[0,0];
+  for(const a of q.acts){if(a[0]===4){L.push([STREET[n],cur]);cur=[];n++;w=0;for(const i of[0,1]){put[i]+=now[i];now[i]=0}continue}
+    const s=seat(w),all=a[0]>1&&a[1]>=q.S-put[w]-1.5;if(a[0]===1)now[w]=now[1-w];if(a[0]>1)now[w]=a[1];
+    cur.push(a[0]===0?v(s,'check','checks'):a[0]===1?v(s,'call','calls'):all?v(s,`go all in for ${a[1]}`,`goes all in for ${a[1]}`):a[0]===2?v(s,`bet ${a[1]}`,`bets ${a[1]}`):v(s,`raise to ${a[1]}`,`raises to ${a[1]}`));w=1-w}
+  L.push([STREET[n],cur]);return L.map(([t,x],i)=>`<div><b>${t}</b> ${i>1?txt(q.b[i+1])+' ':''}<span>${x.length?cap(x.join(', '))+'.':"You're first to act."}</span></div>`).join('');
+}
+const STREET=['Flop','Turn','River'],moveText=(m,q)=>m[0]===5?'Fold':m[0]===0?'Check':m[0]===1?`Call ${bb(Math.min(q.toCall,q.left))}`:m[0]===2?`Bet ${m[1]}`:m[0]===3?`Raise to ${m[1]}`:`All in, ${m[1]}`;
+const sort2=m=>m[0]===3||m[0]===2||m[0]===6?'up':m[0]; // betting or raising, whatever the size
+const beats=(h,b)=>{const used=[...h,...b],m=ev(used);let w=0,t=0,n=0;for(const x of COMBOS){if(used.includes(x[0])||used.includes(x[1]))continue;const v=ev([x[0],x[1],...b]);n++;if(m>v)w++;else if(m===v)t++}return`beats ${pct(w/n)}${t/n>.05?` and ties with ${pct(t/n)}`:''}`};
+function drawSpot(){
+  if(Q.wait){$('q').innerHTML=drillErr?`<p>${drillErr}</p>`:'<p>Loading spots…</p>';$('ans').innerHTML=drillErr?'<button class="go" data-next>Try again</button>':'';$('res').innerHTML='';return}
+  const{me,them}=spotSeats(Q);
+  $('q').innerHTML=`<p class="soft">Cash game, 100 big blinds. You're ${me==='UTG'?'the first seat, UTG':(me==='BTN'?'on ':'in ')+SEATN[me]}.</p><div class="oval" style="width:100%;max-width:520px;gap:10px"><div class="cards" style="--w:44px"><span class="pc back"></span><span class="pc back"></span></div><div class="soft">${cap(SEATN[them])}, ${bb(Math.max(0,Q.theirs))} behind</div>
+   <div class="cards" style="--w:clamp(42px,11vw,54px)">${Q.b.map(x=>card(x)).join('')}${Array(5-Q.b.length).fill('<span class="pc slot"></span>').join('')}</div><b>Pot ${Q.pot}</b><div class="cards" style="--w:66px">${Q.h.map(x=>card(x)).join('')}</div><div class="soft">You, ${bb(Math.max(0,Q.left))} behind</div></div>
+   <div class="tale">${spotStory(Q)}</div><p class="soft">You have ${holding(Q.h,Q.b)}.</p>`;
+  if(Q.got==null){$('ans').innerHTML=Q.moves.map((m,i)=>`<button class="ans" data-s="${i}">${moveText(m,Q)}</button>`).join('');$('res').innerHTML='<p class="soft">Amounts are in big blinds.</p>';return}
+  const t=moveText(Q.moves[Q.best],Q),same=Q.got===Q.best,ok=spotRight(Q),pay=Math.min(Q.toCall,Q.left);
+  $('ans').innerHTML='<button class="go" data-next>Next spot</button>';
+  $('res').innerHTML=`<h2>${ok?'Right':'Not this time'}: ${t.toLowerCase()}</h2><p style="margin-top:8px">${ok&&!same?`Putting more in is right. The solver's usual size is the other one. `:''}Your hand ${beats(Q.h,Q.b)} of the hands someone could hold on this board.${Q.toCall>0?` Calling costs ${bb(pay)} to win ${Q.pot}, so it has to win ${pct(pay/(Q.pot+pay))} of the time.`:''}</p><p class="soft" style="margin-top:8px;font-size:15px">This is what the solver does most with this hand. It may play it another way some of the time.</p>`;
+}
+const spotRight=q=>q.got===q.best||sort2(q.moves[q.got])==='up'&&sort2(q.moves[q.best])==='up';
 
 /* Full hands: every choice in these was solved ahead of time (see solver/). Files load when first needed */
 const SOLVED=typeof window.SOLVED==='object'?window.SOLVED:(window.SOLVED={}),loading={};
@@ -265,7 +317,8 @@ function drawDrill(){
   $('modes').innerHTML=Object.entries(DRILL).map(([k,t])=>`<button data-m="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('')+(S.miss.length||S.mode==='miss'?`<button data-m="miss" aria-pressed="${S.mode==='miss'}">My mistakes (${S.miss.length})</button>`:'');
   $('flt').hidden=S.mode!=='full';
   const[lv,part]=level(),n=today(),r=run();$('prog').innerHTML=`<div><b>${Math.min(n,999)} of ${GOAL} today</b><span class="mini"><i style="width:${Math.min(100,n/GOAL*100)}%"></i></span></div><div><b>Level ${lv}</b><span class="mini"><i style="width:${part*100}%"></i></span></div><div><b>${r} day${r===1?'':'s'} in a row</b><span>${n>=GOAL?'Goal done':`${GOAL-n} answer${GOAL-n===1?'':'s'} to go`}</span></div>`;
-  if(m==='full')drawFull();
+  $('flt2').hidden=S.mode!=='spot';
+  if(m==='full')drawFull();else if(m==='spot')drawSpot();
   else{
   const hero=`<div class="cards" style="--w:84px">${Q.h.map(c=>card(c)).join('')}</div>`,line=`<div class="line">${SEATS.map((s,i)=>`<span class="${Q.def?i===Q.p?'them':'gone':i<Q.p?'gone':i===Q.p?'me':''}">${s[0]}</span>`).join('')}<span class="${Q.def?'me':''}">BB</span></div>`;
   $('q').innerHTML=m==='hands'?`${line}<h2>You're ${seatName(Q.p)}</h2><p class="soft">${Q.p?'Everyone before you folded.':"Nine players at the table."}</p>${hero}`
@@ -278,16 +331,16 @@ function drawDrill(){
   $('res').innerHTML=!Q.got?'':`<h2>${isRight(Q)?'Right':'Not this time'}: ${(isRight(Q)?Q.got:m==='raise'?SPOTS6[Q.k].acts.map(words6).filter((t,i)=>mix6(Q.k,label(...Q.h)).f[i]>=.24).join(' or '):Q.right).toLowerCase()}</h2><p style="margin-top:8px">${m==='hands'?where(label(...Q.h)):m==='raise'?raiseWhy(Q):m==='shove'?shoveWhy(Q):m==='limp'?`${nice(label(...Q.h))}. ${WHY[Q.right]}`:`You pay ${Q.bet} to win ${Q.pot+Q.bet}, so you need ${pct(Q.nd)}. You have ${pct(Q.eq)}.`}</p>${m==='raise'?`<div class="opts six" style="margin-top:12px">${shown6(Q.k).map(i=>[words6(SPOTS6[Q.k].acts[i]),mix6(Q.k,label(...Q.h)).f[i]]).map(([t,f])=>`<div class="bar ${t===Q.got?'now':''}"><span>${t}${t===Q.got?' (you)':''}</span><span><i style="width:${Math.max(f*100,.6)}%"></i></span><b>${pct(f)}</b></div>`).join('')}</div>`:''}${m!=='call'?'':`<div class="eqb">${bar(Q.eq,Q.nd)}</div>`}`}
   const[a,b,c]=S.score[m];$('score').textContent=b?m==='full'?`${pct(a/b)} good choices out of ${b}. ${c} in a row.`:`${a} right out of ${b} (${pct(a/b)}). ${c} in a row.`:'No answers yet.';$('zero').hidden=!b;drawStats();
 }
-const KEYS={raise:q=>{const d=SPOTS6[q.k];return`Facing a raise: ${d.raises>1?'after a re-raise':d.seat==='BB'?'in the big blind':'in other seats'}`},hands:q=>`Raise or fold: ${q.p<3?'early seats':q.p<5?'middle seats':q.p<7?'cutoff and button':'small blind'}`,limp:q=>`Friends just call: ${q.p?'late seat':'early seat'}`,shove:q=>q.def?'Shove or fold: calling a shove':`Shove or fold: ${q.p<5?'early and middle seats':'late seats'}`,call:q=>`Call or fold: ${q.b.length===3?'flop':'turn'}`};
+const KEYS={spot:q=>`Quick spots: ${STREET[q.street].toLowerCase()}, ${['you can check','facing a bet','facing a raise'][q.kind]}`,raise:q=>{const d=SPOTS6[q.k];return`Facing a raise: ${d.raises>1?'after a re-raise':d.seat==='BB'?'in the big blind':'in other seats'}`},hands:q=>`Raise or fold: ${q.p<3?'early seats':q.p<5?'middle seats':q.p<7?'cutoff and button':'small blind'}`,limp:q=>`Friends just call: ${q.p?'late seat':'early seat'}`,shove:q=>q.def?'Shove or fold: calling a shove':`Shove or fold: ${q.p<5?'early and middle seats':'late seats'}`,call:q=>`Call or fold: ${q.b.length===3?'flop':'turn'}`};
 function drawStats(){
   const E=Object.entries(S.stats).map(([k,[m,n,ok,loss]])=>({k,m,n,r:ok/n,loss})).filter(x=>x.n>=3).sort((a,b)=>a.r-b.r);
   $('stats').hidden=!E.length;$('weak').innerHTML=E.map(x=>`<div class="wk"><span>${esc(x.k)}</span><span class="mini2"><i style="width:${x.r*100}%"></i></span><b>${pct(x.r)}</b><small class="soft">${x.n} answers${x.loss>.05?`, ${bb(x.loss/x.n)} lost each`:''}</small><button data-w="${esc(x.m)}">Practice</button></div>`).join('');
 }
 $('weak').onclick=e=>{const b=e.target.closest('[data-w]');if(b){S.mode=b.dataset.w;save();ask();scrollTo(0,0)}};
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;save();ask()}};
-for(const k of['fspot','fseat']){$(k).value=S[k];$(k).onchange=()=>{S[k]=+$(k).value;save();ask()}}
+for(const k of['fspot','fseat','fstreet','fkind']){$(k).value=S[k];$(k).onchange=()=>{S[k]=+$(k).value;save();ask()}}
 $('ans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if('next'in d)ask();else if('c'in d)choose(+d.c);else if('go'in d){Q.node=Q.got.t[5][Q.got.a][2];step()}
+  if('next'in d)ask();else if('s'in d){Q.got=+d.s;const ok=spotRight(Q);record('spot',KEYS.spot(Q),ok);keep(ok);drawDrill()}else if('c'in d)choose(+d.c);else if('go'in d){Q.node=Q.got.t[5][Q.got.a][2];step()}
   else{Q.got=d.a;const ok=isRight(Q);record(Q.m,KEYS[Q.m](Q),ok);keep(ok);drawDrill()}
   $('ans').querySelector('button')?.focus({preventScroll:true})};
 $('zero').onclick=()=>{S.score[Q.m]=[0,0,0];save();drawDrill()};
@@ -361,7 +414,7 @@ function details(){
   const v=V.find(k=>!$('v-'+k).hidden),L=[`Version ${VERSION}, ${v==='cheat-sheet'?'Guide':v==='sessions'?'Log':v[0].toUpperCase()+v.slice(1)} tab`];
   if(v==='odds')L.push(`Cards: ${short(S.cards.slice(0,2))}`,`Board: ${short(S.cards.slice(2))}`,`Opponents: ${S.opps}, ${$('range').selectedOptions[0].text}, hit the flop: ${S.hit?'yes':'no'}`,`Pot ${S.pot||0}, to call ${S.call||0}`,`It said: ${$('eq').textContent}, ${$('verdict').textContent}`);
   if(v==='hands')L.push(`Showing: ${$('htitle').textContent}, ${$('pos').querySelector('[aria-pressed=true]').textContent}`,$('hinfo').textContent);
-  if(v==='practice'&&Q)L.push(Q.m==='full'?Q.wait?'Full hands, loading':`Full hands, set ${Q.sp}, hand ${Q.i}, choice ${Q.node}: ${Q.log.join(' ')}`:`${DRILL[Q.m]}. Hand: ${short(Q.h)}${Q.b?`, board ${short(Q.b)}`:''}. ${$('q').querySelector('h2').textContent}. Right answer: ${Q.right}. You picked: ${Q.got||'nothing yet'}`);
+  if(v==='practice'&&Q)L.push(Q.m==='spot'?Q.wait?'Quick spots, loading':`Quick spots, number ${Q.i}. You picked: ${Q.got==null?'nothing yet':moveText(Q.moves[Q.got],Q)}`:Q.m==='full'?Q.wait?'Full hands, loading':`Full hands, set ${Q.sp}, hand ${Q.i}, choice ${Q.node}: ${Q.log.join(' ')}`:`${DRILL[Q.m]}. Hand: ${short(Q.h)}${Q.b?`, board ${short(Q.b)}`:''}. ${$('q').querySelector('h2').textContent}. Right answer: ${Q.right}. You picked: ${Q.got||'nothing yet'}`);
   L.push(`Screen: ${innerWidth} x ${innerHeight}`,`Browser: ${navigator.userAgent}`);return L.join('\n');
 }
 const fill=()=>{$('rpgo').href=mail("Hold'em coach problem",`What went wrong?\n\n\nWhat did you expect to happen?\n\n\nA screenshot helps if you have one.\n\n--- Please leave this part in ---\n${details()}`);$('rpidea').href=mail("Hold'em coach idea","What would you like Hold'em coach to do, or do better?\n\n\n")};

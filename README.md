@@ -4,7 +4,7 @@ A Texas Hold'em study app for home games and online players. It runs in the brow
 
 Open it: https://dielzsteven.github.io/holdem-coach/
 
-It shows your chance of winning with any cards and board, and whether a call pays. You can play full hands against a solved strategy and see what each choice costs, drill short-stack shoves, and load hand histories from online games to find your mistakes. There are also starting-hand charts for each seat, a log of what you win and lose, and a guide with the odds worth memorising.
+It shows your chance of winning with any cards and board, and whether a call pays. You can play full hands against a solved strategy and see what each choice costs, drill short-stack shoves, answer quick spots after the flop, and load hand histories from online games to find your mistakes. There are also starting-hand charts for each seat, a log of what you win and lose, and a guide with the odds worth memorising.
 
 Use it to study or to go over hands afterwards. Online poker rooms ban this kind of help while you're playing.
 
@@ -16,6 +16,7 @@ Use it to study or to go over hands afterwards. Online poker rooms ban this kind
 | `charts.js` | Starting-hand charts, and the solved shove-or-fold charts |
 | `review.js` | Reads PokerStars and GGPoker hand histories and compares them with the charts |
 | `solved-0.js` to `solved-2.js` | The solved full hands: button against big blind, hijack against big blind, and a 30 big blind tournament |
+| `spots.js` | The quick spots after the flop, from PokerBench (see Credits) |
 | `app.js` | The screens, the drills and saving |
 | `solver/` | The C programs that made the solved hands and shove charts, and `pack.py`, which turns their output into the files above |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installing and offline use |
@@ -33,3 +34,5 @@ The solved hands cover two players, a few bet sizes and ranges set by hand, so t
 ## Credits
 
 Preflop ranges: [Leakproof](https://github.com/a-hanamoto/leakproof-preflop-ranges) 6max-100bb-norake 1.0.0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: stored in a smaller format by `solver/ranges.py`. In the opening charts, a hand counts as a raise if it raises at least half the time.
+
+Quick spots: [PokerBench](https://huggingface.co/datasets/RZ412/PokerBench) by Richard Zhuang and others ([paper](https://arxiv.org/abs/2501.08328)), [Apache License 2.0](licenses/Apache-2.0.txt). Changed: only the after-the-flop test set, checked and stored in a smaller format by `solver/pokerbench.js`.

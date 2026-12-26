@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 0.7 · 26 Dec 2026: 9,978 quick spots after the flop
+You sent the PokerBench file, a research set of solved spots.
+- New in Practice: "Quick spots". You get one choice on the flop, turn or river in a cash game with 100 big blinds, and see the solver's main play. You can pick the street, and whether you can check, face a bet or face a raise.
+- After you answer, it shows how strong your hand is on that board, and how often a call has to win.
+- If the solver bets or raises and you picked the other size, it counts as right and says so.
+- Mistakes go in "My mistakes", and your weakest spots now include these.
+- Checked: I replayed the betting in all 10,000 spots. 22 are left out: 6 where the pot doesn't add up, and the rest where the answer looks doubtful, like folding a full house.
+- Good to know: the spots use 22 different flops, with the suits mixed up each time. The set only has the main play for each one, so unlike Full hands it can't show what a mistake costs.
+
 ## 0.6 · 26 Dec 2026: solved ranges for when someone raises
 You asked for a database of solved spots. I compared what's free online and used the one whose licence allows it and whose source is clear.
 - The preflop ranges from Leakproof are in: 78 solved decisions for six players with 100 big blinds, free to use with credit (CC BY 4.0).

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" data-v="0.6"><head><meta charset="utf-8">
+<html lang="en" data-v="0.7"><head><meta charset="utf-8">
 <title>Hold'em coach</title>
-<meta name="claude:search" content="A Texas Hold'em study app. Enter your cards, the board and the bet to see your chance of winning and whether a call pays. It also has starting-hand charts by seat, six practice drills including solved full hands with graded choices, short-stack shove charts, a hand history checker, a log of wins and losses, and a cheat sheet of odds. Burgundy card table look with a four-colour deck. Also: poker odds calculator, equity calculator, pot odds trainer, preflop chart.">
+<meta name="claude:search" content="A Texas Hold'em study app. Enter your cards, the board and the bet to see your chance of winning and whether a call pays. It also has starting-hand charts by seat, seven practice drills including thousands of quick spots and solved full hands with graded choices, short-stack shove charts, a hand history checker, a log of wins and losses, and a cheat sheet of odds. Burgundy card table look with a four-colour deck. Also: poker odds calculator, equity calculator, pot odds trainer, preflop chart.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#5a0f28">
 <link rel="manifest" href="manifest.webmanifest">
@@ -92,7 +92,7 @@ h1{font-size:32px;padding-bottom:10px}nav{display:flex;gap:4px;max-width:100%}na
 #res{width:100%;min-height:150px}
 #prog{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;width:100%;text-align:start;font-size:15px}#prog b{display:block}.mini,.mini2{display:block;height:8px;border-radius:4px;background:#0000003d;margin-top:6px}.mini i,.mini2 i{display:block;height:100%;border-radius:4px;background:var(--skybg)}.mini2{background:var(--line);margin:0}.mini2 i{background:var(--sky)}
 .back{background:repeating-linear-gradient(45deg,#7fd0f7 0 5px,#4aa9d8 5px 10px);border:3px solid #fff}.opts .bar{grid-template-columns:9.5em 1fr 3em 3.2em;text-align:start}.six .bar{grid-template-columns:9.5em 1fr 3em!important}.opts em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}.felt .bar i{background:var(--skybg)}.opts .now span:first-child{font-weight:700}
-.them{background:#fff;color:#2a0f19}.wk{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(60px,1fr) 3em 8.5em auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wk b{text-align:end}
+.tale{display:grid;gap:4px;text-align:start;width:100%;max-width:520px}.tale b{margin-inline-end:4px}.them{background:#fff;color:#2a0f19}.wk{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(60px,1fr) 3em 8.5em auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wk b{text-align:end}
 @media(max-width:620px){.wk{grid-template-columns:1fr auto}.wk .mini2{grid-column:1/-1;grid-row:2}#modes{flex-wrap:nowrap;justify-content:flex-start!important;overflow-x:auto;width:100%;padding-block:4px}#modes button{flex:none}#prog{font-size:14px;gap:8px 12px}.drill{gap:12px}#q .oval{padding-block:12px}.opts .bar{grid-template-columns:7.6em 1fr 2.6em 2.8em;gap:7px}}
 </style>
 <div class="band felt" style="min-height:70vh"><div class="drill">
@@ -102,9 +102,10 @@ h1{font-size:32px;padding-bottom:10px}nav{display:flex;gap:4px;max-width:100%}na
 <div class="row" id="ans" style="justify-content:center"></div>
 <div id="res" aria-live="polite"></div>
 <div class="pair" id="flt" style="color:#fff;width:100%;text-align:start"><label>Situation<select id="fspot"><option value="-1">All of them</option><option value="0">Button against big blind</option><option value="1">Hijack against big blind</option><option value="2">30 big blinds, tournament</option></select></label><label>Your seat<select id="fseat"><option value="-1">Either</option><option value="1">The raiser</option><option value="0">The big blind</option></select></label></div>
+<div class="pair" id="flt2" hidden style="color:#fff;width:100%;text-align:start"><label>Street<select id="fstreet"><option value="-1">Any</option><option value="0">Flop</option><option value="1">Turn</option><option value="2">River</option></select></label><label>Situation<select id="fkind"><option value="-1">Any</option><option value="0">You can check</option><option value="1">Facing a bet</option><option value="2">Facing a raise</option></select></label></div>
 <p class="soft" id="score"></p><button id="zero" style="color:var(--ink)">Reset score</button>
 </div></div>
-<div class="band" id="stats"><div class="in stackv"><h2>Your weakest spots first</h2><div id="weak"></div><p class="soft">A spot shows up here after 3 answers. The full hands were solved on this project's own solver, two players at a time, from typical ranges and a few bet sizes. Real tables have more of both, so treat them as good habits to learn.</p></div></div>
+<div class="band" id="stats"><div class="in stackv"><h2>Your weakest spots first</h2><div id="weak"></div><p class="soft">A spot shows up here after 3 answers. The full hands were solved on this project's own solver, two players at a time, from typical ranges and a few bet sizes. Real tables have more of both, so treat them as good habits to learn. Quick spots come from <a href="https://huggingface.co/datasets/RZ412/PokerBench" style="color:inherit">PokerBench</a> (Apache License 2.0), checked and stored in a smaller format.</p></div></div>
 </section>
 
 <section id="v-review" hidden>
@@ -162,9 +163,9 @@ footer{border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;g
 <footer class="band"><div class="in"><div><h3>Found a problem or have an idea?</h3><p style="margin-top:8px">The buttons open an email. You can also write to <b id="rpaddr"></b>.</p><p class="soft" id="ver"></p></div>
 <div class="row"><a class="btn go" id="rpgo" href="#odds">Report a problem</a><a class="btn" id="rpidea" href="#odds">Suggest an improvement</a><button id="rpcopy">Copy address</button><span id="rpmsg" role="status"></span></div></div></footer>
 
-<script src="engine.js?v=0.6"></script>
-<script src="ranges.js?v=0.6"></script>
-<script src="charts.js?v=0.6"></script>
-<script src="review.js?v=0.6"></script>
-<script src="app.js?v=0.6"></script>
+<script src="engine.js?v=0.7"></script>
+<script src="ranges.js?v=0.7"></script>
+<script src="charts.js?v=0.7"></script>
+<script src="review.js?v=0.7"></script>
+<script src="app.js?v=0.7"></script>
 </body></html>
